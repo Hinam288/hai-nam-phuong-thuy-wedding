@@ -17,7 +17,7 @@
   audio.addEventListener('error', () => {$('slideshowTrack').textContent='Chưa tải được nhạc. Bạn thử tải lại trang nhé.';});
   startMusic();
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let slides = window.WEDDING_SLIDES.slice(0, 10);
+  let slides = [...(window.WEDDING_SLIDES || [])];
   let current = 0, playing = !reduced.matches, timer = 0, settleTimer = 0, moving = false, urls = [];
   const track = $('track'), filmstrip = $('filmstrip');
   const pad = n => String(n).padStart(2, '0');
@@ -114,7 +114,7 @@
   $('photos').addEventListener('change', async event => {
     const chosen = [...event.target.files]; if (!chosen.length) return;
     clearTimeout(timer); $('progress').classList.remove('running');
-    const supported = chosen.filter(file => /^image\/(jpeg|png|webp|avif)$/.test(file.type)).slice(0, 10);
+    const supported = chosen.filter(file => /^image\/(jpeg|png|webp|avif)$/.test(file.type)).slice(0, 30);
     $('picker-status').textContent = 'Đang chuẩn bị ảnh…';
     const loaded = await Promise.all(supported.map(async file => {
       const src = URL.createObjectURL(file), img = new Image(); img.src = src;
@@ -126,7 +126,7 @@
       urls.forEach(URL.revokeObjectURL); urls = valid.map(photo => photo.src); slides = valid;
       playing = !reduced.matches; build();
       $('photo-help').textContent = 'Ảnh được trình chiếu trực tiếp từ máy, không tải lên mạng. Tải lại trang sẽ trở về album mặc định.';
-      $('picker-status').textContent = `Đã sẵn sàng ${valid.length} ảnh.${chosen.length > valid.length ? ' Chỉ nhận tối đa 10 ảnh JPG, PNG, WebP hoặc AVIF đọc được.' : ''}`;
+      $('picker-status').textContent = `Đã sẵn sàng ${valid.length} ảnh.${chosen.length > valid.length ? ' Chỉ nhận tối đa 30 ảnh JPG, PNG, WebP hoặc AVIF đọc được.' : ''}`;
     } else { $('picker-status').textContent = 'Chưa đọc được ảnh. Hãy chọn ảnh JPG, PNG, WebP hoặc AVIF.'; schedule(); }
     event.target.value = '';
   });

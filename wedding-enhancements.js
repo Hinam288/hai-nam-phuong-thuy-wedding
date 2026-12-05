@@ -1,5 +1,6 @@
 (() => {
   'use strict';
+  const audio = document.getElementById('weddingAudio');
   const travelMap = document.querySelector('.travel-map');
   if (travelMap && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     travelMap.classList.add('is-animated');
@@ -7,33 +8,187 @@
       entries.forEach(entry => travelMap.classList.toggle('is-visible', entry.isIntersecting));
     }, {threshold: 0.15}).observe(travelMap);
   }
+
+  // Enhanced travel memory modal: supports multi-photo carousels and WebM videos.
   const memoryDialog = document.createElement('dialog');
   memoryDialog.className = 'memory-dialog';
   memoryDialog.setAttribute('aria-labelledby', 'memory-title');
-  memoryDialog.innerHTML = `<button class="memory-close" type="button" aria-label="Đóng kỷ niệm">×</button><img class="memory-photo" alt=""><div class="memory-copy"><p class="memory-sample">Ảnh mẫu · Chờ ảnh chuyến đi của chúng mình</p><h2 id="memory-title"></h2><p class="memory-note"></p></div>`;
+  memoryDialog.innerHTML = `
+    <button class="memory-close" type="button" aria-label="Đóng kỷ niệm">×</button>
+    <div class="memory-stage">
+      <div class="memory-media"></div>
+      <button class="memory-nav memory-nav--prev" type="button" aria-label="Ảnh trước" hidden>‹</button>
+      <button class="memory-nav memory-nav--next" type="button" aria-label="Ảnh tiếp theo" hidden>›</button>
+      <span class="memory-counter" hidden></span>
+    </div>
+    <div class="memory-thumbs" hidden></div>
+    <div class="memory-copy">
+      <p class="memory-sample" hidden>Ảnh mẫu · Chờ ảnh chuyến đi của chúng mình</p>
+      <h2 id="memory-title"></h2>
+      <p class="memory-caption" hidden></p>
+      <p class="memory-note"></p>
+    </div>`;
   document.body.append(memoryDialog);
-  let memoryTrigger;
+
+  const memoryMediaEl = memoryDialog.querySelector('.memory-media');
+  const memoryPrevBtn = memoryDialog.querySelector('.memory-nav--prev');
+  const memoryNextBtn = memoryDialog.querySelector('.memory-nav--next');
+  const memoryCounterEl = memoryDialog.querySelector('.memory-counter');
+  const memoryThumbsEl = memoryDialog.querySelector('.memory-thumbs');
+  const memoryCaptionEl = memoryDialog.querySelector('.memory-caption');
+  let memoryTrigger, activeMemoryItem = null, activeMediaList = [], activeMediaIndex = 0, memoryTouchX = null, pausedBgmForVideo = false;
+
+  function stopMemoryVideo() {
+    const vid = memoryMediaEl.querySelector('video');
+    if (vid) {
+      vid.pause();
+      vid.removeAttribute('src');
+      vid.load();
+    }
+  }
+
+  function renderMemorySlide() {
+    stopMemoryVideo();
+    const entry = activeMediaList[activeMediaIndex];
+    if (!entry) return;
+    memoryMediaEl.replaceChildren();
+    if (entry.type === 'video') {
+      const video = document.createElement('video');
+      video.className = 'memory-video';
+      video.controls = true;
+      video.playsInline = true;
+      video.preload = 'metadata';
+      if (entry.poster) video.poster = entry.poster;
+      const source = document.createElement('source');
+      source.src = entry.src;
+      source.type = 'video/webm';
+      video.append(source);
+      video.addEventListener('play', () => {
+        if (audio && !audio.paused) {
+          audio.pause();
+          pausedBgmForVideo = true;
+        }
+      });
+      memoryMediaEl.append(video);
+    } else {
+      const img = document.createElement('img');
+      img.className = 'memory-photo';
+      img.src = entry.src;
+      img.alt = entry.caption || `Kỷ niệm tại ${activeMemoryItem.name}`;
+      img.decoding = 'async';
+      memoryMediaEl.append(img);
+    }
+    const multi = activeMediaList.length > 1;
+    memoryPrevBtn.hidden = !multi;
+    memoryNextBtn.hidden = !multi;
+    memoryCounterEl.hidden = !multi;
+    if (multi) {
+      memoryCounterEl.textContent = `${activeMediaIndex + 1} / ${activeMediaList.length}`;
+    }
+    if (entry.caption) {
+      memoryCaptionEl.textContent = entry.caption;
+      memoryCaptionEl.hidden = false;
+    } else {
+      memoryCaptionEl.hidden = true;
+    }
+    [...memoryThumbsEl.children].forEach((btn, i) => {
+      btn.setAttribute('aria-current', String(i === activeMediaIndex));
+    });
+  }
+
+  function stepMemory(dir) {
+    if (activeMediaList.length < 2) return;
+    activeMediaIndex = (activeMediaIndex + dir + activeMediaList.length) % activeMediaList.length;
+    renderMemorySlide();
+  }
+
   function openMemory(trigger) {
     const item = window.travelMemories?.[Number(trigger.dataset.memory)];
     if (!item) return;
     memoryTrigger = trigger;
-    memoryDialog.querySelector('img').src = item.image;
-    memoryDialog.querySelector('img').alt = `Kỷ niệm tại ${item.name}`;
+    activeMemoryItem = item;
+    activeMediaList = Array.isArray(item.media) && item.media.length
+      ? item.media
+      : [{ type: 'image', src: item.image, caption: '' }];
+    activeMediaIndex = 0;
+
     memoryDialog.querySelector('h2').textContent = item.name;
     memoryDialog.querySelector('.memory-note').textContent = item.note;
     memoryDialog.querySelector('.memory-sample').hidden = !item.sample;
+
+    memoryThumbsEl.replaceChildren();
+    if (activeMediaList.length > 1) {
+      memoryThumbsEl.hidden = false;
+      activeMediaList.forEach((m, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'memory-thumb';
+        btn.setAttribute('aria-label', `${m.type === 'video' ? 'Video' : 'Ảnh'} ${i + 1}: ${m.caption || item.name}`);
+        const thumbImg = document.createElement('img');
+        thumbImg.src = m.type === 'video' ? (m.poster || item.image) : m.src;
+        thumbImg.alt = '';
+        thumbImg.loading = 'lazy';
+        btn.append(thumbImg);
+        if (m.type === 'video') {
+          const badge = document.createElement('span');
+          badge.className = 'memory-thumb__play';
+          badge.setAttribute('aria-hidden', 'true');
+          badge.textContent = '▶';
+          btn.append(badge);
+        }
+        btn.addEventListener('click', () => {
+          activeMediaIndex = i;
+          renderMemorySlide();
+        });
+        memoryThumbsEl.append(btn);
+      });
+    } else {
+      memoryThumbsEl.hidden = true;
+    }
+
+    renderMemorySlide();
     memoryDialog.showModal();
   }
+
   document.querySelectorAll('[data-memory]').forEach(trigger => {
     trigger.addEventListener('click', () => openMemory(trigger));
     trigger.addEventListener('keydown', event => {
-      if (event.key === 'Enter' || event.key === ' ') {event.preventDefault(); openMemory(trigger);}
+      if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openMemory(trigger); }
     });
   });
-  memoryDialog.querySelector('button').addEventListener('click', () => memoryDialog.close());
-  memoryDialog.addEventListener('click', event => {if (event.target === memoryDialog) {const r=memoryDialog.getBoundingClientRect();if(event.clientX<r.left||event.clientX>r.right||event.clientY<r.top||event.clientY>r.bottom)memoryDialog.close();}});
-  memoryDialog.addEventListener('close', () => memoryTrigger?.focus({preventScroll:true}));
-  ['wheel','touchstart','touchmove','touchend'].forEach(type => memoryDialog.addEventListener(type, event => event.stopPropagation(), {passive:true}));
+  memoryPrevBtn.addEventListener('click', () => stepMemory(-1));
+  memoryNextBtn.addEventListener('click', () => stepMemory(1));
+  memoryDialog.querySelector('.memory-close').addEventListener('click', () => memoryDialog.close());
+  memoryDialog.addEventListener('click', event => {
+    if (event.target === memoryDialog) {
+      const r = memoryDialog.getBoundingClientRect();
+      if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) memoryDialog.close();
+    }
+  });
+  memoryDialog.addEventListener('keydown', event => {
+    if (event.key === 'ArrowRight') { event.preventDefault(); stepMemory(1); }
+    else if (event.key === 'ArrowLeft') { event.preventDefault(); stepMemory(-1); }
+  });
+  memoryDialog.addEventListener('touchstart', event => {
+    memoryTouchX = event.touches.length === 1 ? event.touches[0].clientX : null;
+  }, {passive: true});
+  memoryDialog.addEventListener('touchend', event => {
+    if (memoryTouchX !== null && event.changedTouches.length) {
+      const dx = event.changedTouches[0].clientX - memoryTouchX;
+      if (Math.abs(dx) > 55) stepMemory(dx < 0 ? 1 : -1);
+    }
+    memoryTouchX = null;
+  }, {passive: true});
+  memoryDialog.addEventListener('close', () => {
+    stopMemoryVideo();
+    if (pausedBgmForVideo && audio) {
+      pausedBgmForVideo = false;
+      audio.play().catch(() => {});
+    }
+    memoryTrigger?.focus({preventScroll: true});
+  });
+  ['wheel', 'touchstart', 'touchmove', 'touchend'].forEach(type => memoryDialog.addEventListener(type, event => event.stopPropagation(), {passive: true}));
+
   const cover = document.querySelector('.curtain');
   cover.querySelectorAll('.curtain__botanical').forEach(flower => {
     const crystals = document.createElement('span');
@@ -47,9 +202,10 @@
     flower.append(crystals);
   });
   cover.querySelectorAll('.curtain__half').forEach(panel => {
-    const glow = document.createElement('span'); glow.className='curtain-pattern-glow'; glow.setAttribute('aria-hidden','true'); panel.prepend(glow);
-    panel.addEventListener('pointermove', event => {const rect=panel.getBoundingClientRect();panel.style.setProperty('--light-x',`${event.clientX-rect.left}px`);panel.style.setProperty('--light-y',`${event.clientY-rect.top}px`);});
+    const glow = document.createElement('span'); glow.className = 'curtain-pattern-glow'; glow.setAttribute('aria-hidden', 'true'); panel.prepend(glow);
+    panel.addEventListener('pointermove', event => { const rect = panel.getBoundingClientRect(); panel.style.setProperty('--light-x', `${event.clientX - rect.left}px`); panel.style.setProperty('--light-y', `${event.clientY - rect.top}px`); });
   });
+
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   // Reuse the real RSVP form so validation, saved input and submission stay in sync.
   const rsvpForm = document.getElementById('rsvpForm');
@@ -78,22 +234,23 @@
     rsvpHome.after(rsvpContent);
     document.body.classList.remove('rsvp-alert-open');
   });
-  ['wheel','touchstart','touchmove','touchend'].forEach(type => invitationAlert.addEventListener(type, event => event.stopPropagation(), {passive:true}));
+  ['wheel', 'touchstart', 'touchmove', 'touchend'].forEach(type => invitationAlert.addEventListener(type, event => event.stopPropagation(), {passive: true}));
   function showInvitationAlert() {
     if (!document.getElementById('rsvpDone').hidden || rsvpForm.querySelector('button[type="submit"]').disabled) return;
     const otherDialog = document.querySelector('dialog[open]');
     if (otherDialog) {
-      otherDialog.addEventListener('close', showInvitationAlert, {once:true});
+      otherDialog.addEventListener('close', showInvitationAlert, {once: true});
       return;
     }
     invitationAlert.querySelector('.invitation-alert__content').append(rsvpContent);
     document.body.classList.add('rsvp-alert-open');
     invitationAlert.showModal();
-    invitationAlert.querySelector('.invitation-alert__close').focus({preventScroll:true});
+    invitationAlert.querySelector('.invitation-alert__close').focus({preventScroll: true});
   }
   document.getElementById('openBtn').addEventListener('click', () => {
     setTimeout(showInvitationAlert, 10000);
-  }, {once:true});
+  }, {once: true});
+
   // A small, fixed pool of decorative flowers and butterflies follows the viewport.
   document.getElementById('openBtn').addEventListener('click', () => {
     const garden = document.createElement('div');
@@ -113,7 +270,8 @@
     const pauseGarden = () => garden.classList.toggle('is-paused', document.hidden);
     document.addEventListener('visibilitychange', pauseGarden);
     pauseGarden();
-  }, {once:true});
+  }, {once: true});
+
   const dock = document.querySelector('.wedding-dock');
   const menuToggle = document.getElementById('dockMore');
   const menu = document.getElementById('dockMenu');
@@ -133,14 +291,15 @@
   dock.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
     closeMenu();
     const target = link.hash ? document.querySelector(link.hash) : null;
-    if (target) {target.setAttribute('tabindex', '-1'); target.focus({preventScroll:true});}
+    if (target) { target.setAttribute('tabindex', '-1'); target.focus({preventScroll: true}); }
   }));
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape' && !menu.hidden) closeMenu(true);
   });
-  document.addEventListener('pointerdown', event => {if (!dock.contains(event.target)) closeMenu();});
-  dock.addEventListener('focusout', event => {if (event.relatedTarget && !dock.contains(event.relatedTarget)) closeMenu();});
-  ['wheel','touchstart','touchmove','touchend'].forEach(type => dock.addEventListener(type, event => event.stopPropagation(), {passive:true}));
+  document.addEventListener('pointerdown', event => { if (!dock.contains(event.target)) closeMenu(); });
+  dock.addEventListener('focusout', event => { if (event.relatedTarget && !dock.contains(event.relatedTarget)) closeMenu(); });
+  ['wheel', 'touchstart', 'touchmove', 'touchend'].forEach(type => dock.addEventListener(type, event => event.stopPropagation(), {passive: true}));
+
   const navLinks = [...dock.querySelectorAll('a')];
   let navFrame = 0;
   function updateNav() {
@@ -155,8 +314,9 @@
     });
     navFrame = 0;
   }
-  addEventListener('scroll', () => {if (!navFrame) navFrame = requestAnimationFrame(updateNav);}, {passive:true});
+  addEventListener('scroll', () => { if (!navFrame) navFrame = requestAnimationFrame(updateNav); }, {passive: true});
   addEventListener('resize', updateNav); updateNav();
+
   const footer = document.querySelector('.foot');
   let spotFrame = 0, spotX = 0, spotY = 0;
   footer.addEventListener('pointermove', event => {
@@ -168,24 +328,28 @@
       footer.style.setProperty('--spot-y', `${spotY}px`);
       spotFrame = 0;
     });
-  }, {passive:true});
-  ['pointerleave','pointercancel'].forEach(type => footer.addEventListener(type, () => footer.classList.remove('is-spotlit')));
-  footer.addEventListener('pointerup', event => {if (event.pointerType !== 'mouse') footer.classList.remove('is-spotlit');});
+  }, {passive: true});
+  ['pointerleave', 'pointercancel'].forEach(type => footer.addEventListener(type, () => footer.classList.remove('is-spotlit')));
+  footer.addEventListener('pointerup', event => { if (event.pointerType !== 'mouse') footer.classList.remove('is-spotlit'); });
+
+  // Hero couple photograph (real Pre-wedding wide portrait)
   const heroTitle = document.querySelector('.hero__title');
   const portraits = document.createElement('div');
   portraits.className = 'hero__portraits hero__portraits--couple';
   const portrait = document.createElement('figure');
   portrait.className = 'hero__portrait hero__portrait--couple';
-  portrait.innerHTML = '<button type="button" aria-label="Xem lớn ảnh cưới"><img src="wedding-couple.jpg" alt="Ảnh cưới của cô dâu và chú rể" width="1536" height="1024" fetchpriority="high"></button>';
+  portrait.innerHTML = '<button type="button" aria-label="Xem lớn ảnh cưới Hải Nam và Phương Thúy"><img src="picture/prewedding/rung-01.webp" alt="Ảnh cưới Hải Nam và Phương Thúy giữa khu rừng cổ tích" width="1600" height="1067" fetchpriority="high"></button>';
   portraits.append(portrait);
   heroTitle.after(portraits);
   portraits.before(document.querySelector('.hero__logo'));
+
   const intro = document.querySelector('.intro');
   intro.id = 'loi-moi';
   const cue = document.createElement('a');
   cue.className = 'hero__scroll'; cue.href = '#loi-moi';
   cue.innerHTML = 'CÙNG ĐỌC LỜI MỜI<span aria-hidden="true">↓</span>';
   document.querySelector('.hero .wrap').append(cue);
+
   document.getElementById('openBtn').addEventListener('click', () => {
     document.body.classList.add('invitation-enter');
     setTimeout(() => document.body.classList.remove('invitation-enter'), 8000);
@@ -198,27 +362,96 @@
       sparks.append(spark);
     }
     document.body.append(sparks); setTimeout(() => sparks.remove(), 3200);
-  }, {once:true});
+  }, {once: true});
 
+  // Fullscreen photo lightbox supporting dynamic photo sets (featured plates, timeline, Pre-wedding concepts, hero).
+  const dialog = document.createElement('dialog');
+  dialog.className = 'photo-viewer';
+  dialog.setAttribute('aria-label', 'Album ảnh');
+  dialog.innerHTML = '<span class="photo-counter"></span><button type="button" class="photo-close" aria-label="Đóng ảnh">×</button><button type="button" class="photo-prev" aria-label="Ảnh trước">‹</button><img alt=""><p></p><button type="button" class="photo-next" aria-label="Ảnh tiếp theo">›</button>';
+  document.body.append(dialog);
+  let activeViewerList = [], current = 0, origin, startX;
+
+  function renderPhoto() {
+    const photo = activeViewerList[current];
+    if (!photo) return;
+    const img = dialog.querySelector('img');
+    img.src = photo.src;
+    img.alt = photo.alt || photo.caption || '';
+    dialog.querySelector('p').textContent = photo.caption || '';
+    const counter = dialog.querySelector('.photo-counter');
+    if (activeViewerList.length > 1) {
+      counter.textContent = `${current + 1} / ${activeViewerList.length}`;
+      counter.hidden = false;
+    } else {
+      counter.hidden = true;
+    }
+    dialog.querySelectorAll('.photo-prev,.photo-next').forEach(button => { button.hidden = activeViewerList.length < 2; });
+  }
+
+  function showPhotoList(list, index) {
+    if (!list || !list.length) return;
+    activeViewerList = list;
+    current = Math.max(0, Math.min(index, list.length - 1));
+    origin = document.activeElement;
+    renderPhoto();
+    document.body.classList.add('photo-viewing');
+    dialog.showModal();
+    dialog.querySelector('.photo-close').focus();
+  }
+
+  function step(direction) {
+    if (activeViewerList.length < 2) return;
+    current = (current + direction + activeViewerList.length) % activeViewerList.length;
+    renderPhoto();
+  }
+
+  dialog.querySelector('.photo-close').addEventListener('click', () => dialog.close());
+  dialog.querySelector('.photo-prev').addEventListener('click', () => step(-1));
+  dialog.querySelector('.photo-next').addEventListener('click', () => step(1));
+  dialog.addEventListener('close', () => { document.body.classList.remove('photo-viewing'); if (origin) origin.focus({preventScroll: true}); });
+  dialog.addEventListener('click', event => { if (event.target === dialog) dialog.close(); });
+  dialog.addEventListener('keydown', event => { if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') { event.preventDefault(); step(event.key === 'ArrowRight' ? 1 : -1); } });
+  dialog.addEventListener('touchstart', event => { startX = event.touches.length === 1 ? event.touches[0].clientX : null; }, {passive: true});
+  dialog.addEventListener('touchend', event => { if (startX !== null && event.changedTouches.length) { const dx = event.changedTouches[0].clientX - startX; if (Math.abs(dx) > 60) step(dx < 0 ? 1 : -1); } startX = null; }, {passive: true});
+  ['wheel', 'touchstart', 'touchmove', 'touchend'].forEach(type => dialog.addEventListener(type, event => event.stopPropagation(), {passive: true}));
+
+  // Story timeline photos: preserve individual captions & allow clicking to zoom.
   const chapters = [...document.querySelectorAll('.chapter')];
+  const timelinePhotos = [];
   chapters.forEach(chapter => {
-    const caption = chapter.querySelector('figcaption');
-    if (caption) caption.textContent = chapter.querySelector('.chapter__year small').textContent;
-    chapter.querySelectorAll('.chapter__photo img').forEach(photo => {
-      // Keep a clean named placeholder until the couple supplies each image.
-      photo.addEventListener('error', () => {photo.hidden = true;});
-      photo.addEventListener('load', () => {photo.hidden = false;});
+    const yearLabel = chapter.querySelector('.chapter__year')?.firstChild?.textContent?.trim() || '';
+    chapter.querySelectorAll('.chapter__photo').forEach(fig => {
+      const photo = fig.querySelector('img');
+      if (!photo) return;
+      photo.addEventListener('error', () => { photo.hidden = true; });
+      photo.addEventListener('load', () => { photo.hidden = false; });
       if (photo.complete && !photo.naturalWidth) photo.hidden = true;
+      const figcap = fig.querySelector('figcaption')?.textContent?.trim() || photo.alt || '';
+      const idx = timelinePhotos.length;
+      timelinePhotos.push({
+        src: photo.getAttribute('src'),
+        alt: photo.alt || figcap,
+        caption: yearLabel && !figcap.includes(yearLabel) ? `${yearLabel} · ${figcap}` : figcap
+      });
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'chapter__open';
+      btn.setAttribute('aria-label', `Xem lớn: ${figcap}`);
+      btn.addEventListener('click', () => showPhotoList(timelinePhotos, idx));
+      fig.append(btn);
     });
   });
+
   const qr = document.querySelector('.gift__qr img');
-  qr.addEventListener('error', () => {qr.hidden = true;});
+  qr.addEventListener('error', () => { qr.hidden = true; });
   if (qr.complete && !qr.naturalWidth) qr.hidden = true;
+
   const story = document.querySelector('.story__list');
-  const connector = document.createElementNS('http://www.w3.org/2000/svg','svg');
-  connector.classList.add('story-connector');connector.setAttribute('aria-hidden','true');
-  const route = document.createElementNS('http://www.w3.org/2000/svg','polyline');
-  connector.append(route);story.prepend(connector);
+  const connector = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  connector.classList.add('story-connector'); connector.setAttribute('aria-hidden', 'true');
+  const route = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+  connector.append(route); story.prepend(connector);
   function drawJourney() {
     const bounds = story.getBoundingClientRect();
     connector.setAttribute('viewBox', `0 0 ${bounds.width} ${bounds.height}`);
@@ -236,56 +469,144 @@
     story.style.setProperty('--story-progress', `${progress * 100}%`);
     scheduled = false;
   }
-  addEventListener('scroll', () => {if (!scheduled) {scheduled = true; requestAnimationFrame(updateStory);}}, {passive:true});
+  addEventListener('scroll', () => { if (!scheduled) { scheduled = true; requestAnimationFrame(updateStory); } }, {passive: true});
   addEventListener('resize', updateStory); updateStory();
 
-  const captions = ['Chân dung Hải Nam', 'Một mùa hoa, một lời hẹn', 'Phương Thúy — một chút dịu dàng', 'Ngày mình chung đôi', 'Cùng đi qua những mùa thương', 'Một chút dịu dàng', 'Mái nhà của chúng mình', 'Giữ lại từng kỷ niệm', 'Những ngày bình yên', 'Ánh sáng của nhau', 'Thương nhau dài lâu', 'Hẹn bạn ngày chung vui'];
-  const photos = [];
-  document.querySelectorAll('.plate').forEach((plate, index) => {
-    plate.querySelector('figcaption').textContent = captions[index] || 'Kỷ niệm của chúng mình';
+  // Featured 12-plate editorial grid
+  const featuredPhotos = [];
+  document.querySelectorAll('.plate').forEach(plate => {
     const img = plate.querySelector('img');
     if (!img) return;
-    img.alt = img.alt || captions[index]; img.loading = 'lazy';
-    const position = photos.length;
-    photos.push({src:img.getAttribute('src'), alt:img.alt, caption:captions[index]});
-    const button = document.createElement('button'); button.type = 'button'; button.className = 'album-open';
-    button.setAttribute('aria-label', `Xem lớn: ${captions[index]}`); button.innerHTML = '<span aria-hidden="true">↗</span>';
-    button.addEventListener('click', () => showPhoto(position)); plate.append(button);
+    const capEl = plate.querySelector('figcaption');
+    const caption = capEl?.textContent?.trim() || img.alt || 'Kỷ niệm của chúng mình';
+    img.alt = img.alt || caption;
+    img.loading = 'lazy';
+    const position = featuredPhotos.length;
+    featuredPhotos.push({ src: img.getAttribute('src'), alt: img.alt, caption });
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'album-open';
+    button.setAttribute('aria-label', `Xem lớn: ${caption}`);
+    button.innerHTML = '<span aria-hidden="true">↗</span>';
+    button.addEventListener('click', () => showPhotoList(featuredPhotos, position));
+    plate.append(button);
   });
-  document.querySelector('.album__note').textContent = 'Chạm vào ảnh để xem lớn. Những khung minh họa đang chờ thêm kỷ niệm của chúng mình.';
-  const dialog = document.createElement('dialog'); dialog.className = 'photo-viewer';
-  dialog.setAttribute('aria-label', 'Album ảnh');
-  dialog.innerHTML = '<button type="button" class="photo-close" aria-label="Đóng ảnh">×</button><button type="button" class="photo-prev" aria-label="Ảnh trước">‹</button><img alt=""><p></p><button type="button" class="photo-next" aria-label="Ảnh tiếp theo">›</button>';
-  document.body.append(dialog);
-  let current = 0, origin, startX;
-  function renderPhoto() {
-    const photo = photos[current]; const img = dialog.querySelector('img');
-    img.src = photo.src; img.alt = photo.alt; dialog.querySelector('p').textContent = photo.caption;
-    dialog.querySelectorAll('.photo-prev,.photo-next').forEach(button => {button.hidden = photos.length < 2;});
+
+  portrait.querySelector('button').addEventListener('click', () => {
+    const allHero = Array.isArray(window.PREWEDDING_PHOTOS) && window.PREWEDDING_PHOTOS.length
+      ? window.PREWEDDING_PHOTOS.map(p => ({ src: p.src, alt: p.caption, caption: `${p.conceptLabel} · ${p.caption}` }))
+      : [{ src: 'picture/prewedding/rung-01.webp', alt: 'Ảnh cưới Hải Nam & Phương Thúy', caption: 'Hải Nam & Phương Thúy' }];
+    const heroIdx = Math.max(0, allHero.findIndex(p => p.src === 'picture/prewedding/rung-01.webp'));
+    showPhotoList(allHero, heroIdx);
+  });
+
+  // Concept-filterable full Pre-wedding gallery
+  const pwContainer = document.getElementById('pwGallery');
+  const pwAll = Array.isArray(window.PREWEDDING_PHOTOS) ? window.PREWEDDING_PHOTOS : [];
+  const pwConcepts = Array.isArray(window.PREWEDDING_CONCEPTS) ? window.PREWEDDING_CONCEPTS : [];
+  if (pwContainer && pwAll.length) {
+    const PAGE_SIZE = 12;
+    let activeConcept = 'all';
+    let visibleCount = PAGE_SIZE;
+
+    const header = document.createElement('div');
+    header.className = 'pw-gallery__head';
+    header.innerHTML = `<p class="pw-gallery__eyebrow">BỘ SƯU TẬP PRE-WEDDING · ${pwAll.length} KHOẢNH KHẮC</p><h3>Khám phá theo từng concept</h3>`;
+
+    const tabs = document.createElement('div');
+    tabs.className = 'pw-tabs';
+    tabs.setAttribute('role', 'tablist');
+    tabs.setAttribute('aria-label', 'Lọc ảnh theo concept Pre-wedding');
+
+    const grid = document.createElement('div');
+    grid.className = 'pw-grid';
+
+    const footerBar = document.createElement('div');
+    footerBar.className = 'pw-gallery__more';
+    const moreBtn = document.createElement('button');
+    moreBtn.type = 'button';
+    moreBtn.className = 'btn pw-more-btn';
+    footerBar.append(moreBtn);
+
+    pwContainer.append(header, tabs, grid, footerBar);
+
+    const getFiltered = () => activeConcept === 'all' ? pwAll : pwAll.filter(p => p.concept === activeConcept);
+
+    function renderGallery() {
+      const list = getFiltered();
+      const shown = list.slice(0, visibleCount);
+      const viewerItems = list.map(p => ({
+        src: p.src,
+        alt: p.caption,
+        caption: `${p.conceptLabel} · ${p.caption}`
+      }));
+
+      grid.replaceChildren();
+      const frag = document.createDocumentFragment();
+      shown.forEach((photo, idx) => {
+        const card = document.createElement('figure');
+        card.className = `pw-card${photo.orient === 'landscape' ? ' pw-card--wide' : ''}`;
+        const pos = photo.orient === 'landscape' ? '50% 38%' : '50% 24%';
+        card.innerHTML = `
+          <img src="${photo.src}" alt="${photo.caption.replace(/"/g, '&quot;')}" width="${photo.w}" height="${photo.h}" loading="lazy" decoding="async" style="object-position:${pos}">
+          <span class="pw-card__tag">${photo.conceptLabel}</span>
+          <figcaption>${photo.caption}</figcaption>
+          <button type="button" class="pw-card__btn" aria-label="Xem lớn: ${photo.caption.replace(/"/g, '&quot;')}"><span aria-hidden="true">↗</span></button>`;
+        card.querySelector('button').addEventListener('click', () => showPhotoList(viewerItems, idx));
+        frag.append(card);
+      });
+      grid.append(frag);
+
+      const remaining = list.length - shown.length;
+      if (remaining > 0) {
+        footerBar.hidden = false;
+        moreBtn.textContent = `Xem thêm ${Math.min(remaining, PAGE_SIZE)} ảnh (còn ${remaining} ảnh)`;
+      } else if (list.length > PAGE_SIZE) {
+        footerBar.hidden = false;
+        moreBtn.textContent = 'Thu gọn bộ sưu tập';
+      } else {
+        footerBar.hidden = true;
+      }
+    }
+
+    pwConcepts.forEach(c => {
+      const count = c.id === 'all' ? pwAll.length : pwAll.filter(p => p.concept === c.id).length;
+      if (!count) return;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'pw-tab';
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', String(c.id === activeConcept));
+      btn.innerHTML = `${c.label} <span>${count}</span>`;
+      btn.addEventListener('click', () => {
+        activeConcept = c.id;
+        visibleCount = PAGE_SIZE;
+        tabs.querySelectorAll('.pw-tab').forEach(t => t.setAttribute('aria-selected', String(t === btn)));
+        renderGallery();
+      });
+      tabs.append(btn);
+    });
+
+    moreBtn.addEventListener('click', () => {
+      const list = getFiltered();
+      if (visibleCount >= list.length) {
+        visibleCount = PAGE_SIZE;
+        pwContainer.scrollIntoView({ behavior: reduced.matches ? 'auto' : 'smooth', block: 'start' });
+      } else {
+        visibleCount = Math.min(list.length, visibleCount + PAGE_SIZE);
+      }
+      renderGallery();
+    });
+
+    renderGallery();
   }
-  function showPhoto(index) {
-    current = index; origin = document.activeElement; renderPhoto();
-    document.body.classList.add('photo-viewing'); dialog.showModal(); dialog.querySelector('.photo-close').focus();
-  }
-  function step(direction) {current = (current + direction + photos.length) % photos.length; renderPhoto();}
-  const couplePhotoIndex = photos.length;
-  photos.push({src:'wedding-couple.jpg', alt:'Ảnh cưới của cô dâu và chú rể', caption:'Hải Nam & Phương Thúy'});
-  portrait.querySelector('button').addEventListener('click', () => showPhoto(couplePhotoIndex));
-  dialog.querySelector('.photo-close').addEventListener('click', () => dialog.close());
-  dialog.querySelector('.photo-prev').addEventListener('click', () => step(-1));
-  dialog.querySelector('.photo-next').addEventListener('click', () => step(1));
-  dialog.addEventListener('close', () => {document.body.classList.remove('photo-viewing'); if (origin) origin.focus({preventScroll:true});});
-  dialog.addEventListener('click', event => {if (event.target === dialog) dialog.close();});
-  dialog.addEventListener('keydown', event => {if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {event.preventDefault();step(event.key === 'ArrowRight' ? 1 : -1);}});
-  dialog.addEventListener('touchstart', event => {startX = event.touches.length === 1 ? event.touches[0].clientX : null;}, {passive:true});
-  dialog.addEventListener('touchend', event => {if (startX !== null && event.changedTouches.length) {const dx = event.changedTouches[0].clientX - startX;if (Math.abs(dx) > 60) step(dx < 0 ? 1 : -1);}startX = null;}, {passive:true});
-  // The underlying page has custom wheel/touch navigation; keep it out of the viewer.
-  ['wheel','touchstart','touchmove','touchend'].forEach(type => dialog.addEventListener(type, event => event.stopPropagation(), {passive:true}));
-  const audio = document.getElementById('weddingAudio'), launch = document.getElementById('musicLaunch');
-  function syncRecord() {launch.classList.toggle('is-playing', !audio.paused);}
+
+  const launch = document.getElementById('musicLaunch');
+  function syncRecord() { launch.classList.toggle('is-playing', !audio.paused); }
   audio.addEventListener('play', syncRecord); audio.addEventListener('pause', syncRecord); syncRecord();
+
   // Observe individual blocks so long sections animate throughout their length.
-  const motionTargets = [...document.querySelectorAll('.hero__date-top,.hero__title,.hero__portrait,.hero__grid,.hero__when,.hero__where,.count,.hero__scroll,.intro .rule,.intro p,.intro__quote,.intro__seal,.intro__journey,.sec-head,.chapter,.event,.venue > *,.map,.plate,.album__note,.notes .note,.rsvp__box,.rsvp .legend,.rsvp .field,.rsvp .seg,.rsvp__foot,.foot .wrap--narrow > *')];
+  const motionTargets = [...document.querySelectorAll('.hero__date-top,.hero__title,.hero__portrait,.hero__grid,.hero__when,.hero__where,.count,.hero__scroll,.intro .rule,.intro p,.intro__quote,.intro__seal,.intro__journey,.sec-head,.chapter,.event,.venue > *,.map,.plate,.album__note,.pw-gallery__head,.notes .note,.rsvp__box,.rsvp .legend,.rsvp .field,.rsvp .seg,.rsvp__foot,.foot .wrap--narrow > *')];
   motionTargets.forEach((el, index) => {
     const type = el.matches('.map,.hero__portrait,.plate,.rsvp__box') ? 'zoom'
       : el.matches('.chapter,.event,.note') ? (index % 2 ? 'left' : 'right') : 'rise';
@@ -301,20 +622,19 @@
   let motionObserver;
   function configureMotion() {
     if (motionObserver) motionObserver.disconnect();
-    motionTargets.forEach(el => el.classList.remove('motion-ready','motion-visible'));
+    motionTargets.forEach(el => el.classList.remove('motion-ready', 'motion-visible'));
     if (reduced.matches || !('IntersectionObserver' in window)) return;
     motionObserver = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (entry.isIntersecting) entry.target.classList.add('motion-visible');
         else if (entry.boundingClientRect.bottom <= 0 || entry.boundingClientRect.top >= innerHeight) entry.target.classList.remove('motion-visible');
       });
-    }, {threshold:0,rootMargin:'0px 0px -32px 0px'});
-    motionTargets.forEach((el,index) => {
-      // Replace the earlier one-time chapter reveal with this repeatable system.
+    }, {threshold: 0, rootMargin: '0px 0px -32px 0px'});
+    motionTargets.forEach((el, index) => {
       el.classList.remove('fade-ready');
       el.style.setProperty('--motion-delay', `${el.matches('.plate,.event,.note') ? index % 3 * 70 : 0}ms`);
       el.classList.add('motion-ready'); motionObserver.observe(el);
     });
   }
-  configureMotion(); reduced.addEventListener('change',configureMotion);
+  configureMotion(); reduced.addEventListener('change', configureMotion);
 })();

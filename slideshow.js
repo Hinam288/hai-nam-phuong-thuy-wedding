@@ -39,7 +39,7 @@
     } else photo.append(placeholder(index));
     const caption = document.createElement('figcaption'), title = document.createElement('span'), note = document.createElement('span'), number = document.createElement('span');
     title.className = 'caption'; title.textContent = slide.caption;
-    note.className = 'caption-note'; note.textContent = slide.note || 'Hải Nam & Phương Thúy · 25.03.2027'; title.append(note);
+    note.className = 'caption-note'; note.textContent = slide.note || 'Hải Nam & Phương Thúy · 20.02.2027'; title.append(note);
     number.className = 'frame-number'; number.textContent = pad(index + 1); caption.append(title, number); figure.append(photo, caption); article.append(figure); return article;
   }
   function schedule() {
@@ -118,7 +118,7 @@
     $('picker-status').textContent = 'Đang chuẩn bị ảnh…';
     const loaded = await Promise.all(supported.map(async file => {
       const src = URL.createObjectURL(file), img = new Image(); img.src = src;
-      try {await img.decode(); return {src, caption:file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '), note:'Hải Nam & Phương Thúy · 25.03.2027'};}
+      try {await img.decode(); return {src, caption:file.name.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' '), note:'Hải Nam & Phương Thúy · 20.02.2027'};}
       catch {URL.revokeObjectURL(src); return null;}
     }));
     const valid = loaded.filter(Boolean);

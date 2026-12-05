@@ -255,7 +255,7 @@
     invitationAlert.querySelector('.invitation-alert__close').focus({preventScroll: true});
   }
   document.getElementById('openBtn').addEventListener('click', () => {
-    setTimeout(showInvitationAlert, 10000);
+    setTimeout(showInvitationAlert, 30000);
   }, {once: true});
 
   // A small, fixed pool of decorative flowers and butterflies follows the viewport.
@@ -513,8 +513,113 @@
   function syncRecord() { launch.classList.toggle('is-playing', !audio.paused); }
   audio.addEventListener('play', syncRecord); audio.addEventListener('pause', syncRecord); syncRecord();
 
+  // Interactive February 2027 Wedding Calendar synced with the two ceremony cards.
+  const calRoot = document.getElementById('weddingCalendar');
+  if (calRoot) {
+    const calEvents = {
+      '19': {
+        tag: 'Sáng · Thứ Sáu',
+        headline: 'Lễ Gia tiên & Rước dâu',
+        dates: '19/02/2027 · <em>14 tháng Giêng năm Đinh Mùi</em>',
+        loc: '07:00 · Nhà gái — Nam Đầm Vạc, Vĩnh Yên, Vĩnh Phúc'
+      },
+      '20': {
+        tag: 'Chính tiệc · Thứ Bảy',
+        headline: 'Lễ Thành hôn & Báo hỷ',
+        dates: '20/02/2027 · <em>15 tháng Giêng năm Đinh Mùi</em>',
+        loc: '09:30 · Trống Đồng Palace Linh Đàm, Hà Nội'
+      }
+    };
+    const detailEl = document.getElementById('calDetail');
+    const tagEl = document.getElementById('calTag');
+    const headEl = document.getElementById('calHeadline');
+    const datesEl = document.getElementById('calDates');
+    const locEl = document.getElementById('calLoc');
+    const calTriggers = [...calRoot.querySelectorAll('[data-cal-day]')];
+    const eventCards = [...document.querySelectorAll('.event[data-event-day]')];
+    let activeCalDay = '20';
+
+    function selectCalDay(day) {
+      const info = calEvents[day];
+      if (!info) return;
+      const changed = day !== activeCalDay;
+      activeCalDay = day;
+      calTriggers.forEach(btn => {
+        const on = btn.dataset.calDay === day;
+        btn.classList.toggle('is-active', on);
+        btn.setAttribute('aria-pressed', String(on));
+      });
+      eventCards.forEach(card => {
+        card.classList.toggle('is-highlighted', card.dataset.eventDay === day);
+      });
+      if (detailEl && changed && !reduced.matches) {
+        detailEl.classList.remove('is-switching');
+        void detailEl.offsetWidth;
+        detailEl.classList.add('is-switching');
+      }
+      if (tagEl) tagEl.textContent = info.tag;
+      if (headEl) headEl.textContent = info.headline;
+      if (datesEl) datesEl.innerHTML = info.dates;
+      if (locEl) locEl.textContent = info.loc;
+    }
+
+    calTriggers.forEach(btn => {
+      btn.addEventListener('click', () => selectCalDay(btn.dataset.calDay));
+    });
+    eventCards.forEach(card => {
+      card.addEventListener('click', () => selectCalDay(card.dataset.eventDay));
+    });
+  }
+
+  // Dual-tab Wedding Gift QR switcher (Groom VIB / Bride VPBank) + Fullscreen QR lightbox.
+  const giftTabs = [...document.querySelectorAll('[data-gift-tab]')];
+  const giftPanels = [...document.querySelectorAll('[data-gift-panel]')];
+  if (giftTabs.length && giftPanels.length) {
+    function activateGiftTab(key, focusTab = false) {
+      giftTabs.forEach(tab => {
+        const on = tab.dataset.giftTab === key;
+        tab.classList.toggle('is-active', on);
+        tab.setAttribute('aria-selected', String(on));
+        if (on && focusTab) tab.focus();
+      });
+      giftPanels.forEach(panel => {
+        const on = panel.dataset.giftPanel === key;
+        panel.hidden = !on;
+        panel.classList.toggle('is-active', on);
+      });
+    }
+    giftTabs.forEach((tab, idx) => {
+      tab.addEventListener('click', () => activateGiftTab(tab.dataset.giftTab));
+      tab.addEventListener('keydown', event => {
+        if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+          event.preventDefault();
+          const next = giftTabs[(idx + (event.key === 'ArrowRight' ? 1 : -1) + giftTabs.length) % giftTabs.length];
+          activateGiftTab(next.dataset.giftTab, true);
+        }
+      });
+    });
+
+    const qrPhotos = [
+      {
+        src: 'picture/qr/chu-re-vib.webp',
+        alt: 'Mã VietQR VIB chú rể Vũ Hải Nam',
+        caption: 'Chú rể Vũ Hải Nam · VIB · 0057 0406 0575 779'
+      },
+      {
+        src: 'picture/qr/co-dau-vpbank.webp',
+        alt: 'Mã VietQR VPBank cô dâu Lê Phương Thúy',
+        caption: 'Cô dâu Lê Phương Thúy · VPBank · 0396 852 393'
+      }
+    ];
+    document.querySelectorAll('[data-qr-index]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        showPhotoList(qrPhotos, Number(btn.dataset.qrIndex) || 0);
+      });
+    });
+  }
+
   // Observe individual blocks so long sections animate throughout their length.
-  const motionTargets = [...document.querySelectorAll('.hero__date-top,.hero__title,.hero__portrait,.hero__grid,.hero__when,.hero__where,.count,.hero__scroll,.intro .rule,.intro p,.intro__quote,.intro__seal,.intro__journey,.sec-head,.chapter,.event,.venue > *,.map,.plate,.album__note,.pw-gallery__head,.notes .note,.rsvp__box,.rsvp .legend,.rsvp .field,.rsvp .seg,.rsvp__foot,.foot .wrap--narrow > *')];
+  const motionTargets = [...document.querySelectorAll('.hero__date-top,.hero__title,.hero__portrait,.hero__grid,.hero__when,.hero__where,.count,.hero__scroll,.intro .rule,.intro p,.intro__quote,.intro__seal,.intro__parents,.intro__journey,.sec-head,.wedding-cal,.chapter,.event,.venue > *,.map,.plate,.album__note,.pw-gallery__head,.notes .note,.rsvp__box,.rsvp .legend,.rsvp .field,.rsvp .seg,.rsvp__foot,.foot .wrap--narrow > *')];
   motionTargets.forEach((el, index) => {
     const type = el.matches('.map,.hero__portrait,.plate,.rsvp__box') ? 'zoom'
       : el.matches('.chapter,.event,.note') ? (index % 2 ? 'left' : 'right') : 'rise';

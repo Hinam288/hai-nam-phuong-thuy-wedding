@@ -13,9 +13,28 @@ window.addEventListener('pageshow', () => {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lễ thành hôn — Hải Nam &amp; Phương Thúy</title>
 <link rel="icon" type="image/svg+xml" href="picture/LOGO.svg?v=20260920" sizes="any">
+<link rel="canonical" href="https://hinam288.github.io/hai-nam-phuong-thuy-wedding/">
 
-<meta name="description" content="Thiệp mời cưới của Vũ Hải Nam và Lê Phương Thúy. Thứ Bảy, 20 tháng 2 năm 2027, Trống Đồng Palace Linh Đàm, Hà Nội.">
+<meta name="description" content="Thiệp mời cưới của Vũ Hải Nam và Lê Phương Thúy. Thứ Bảy, 20 tháng 2 năm 2027 (15 tháng Giêng năm Đinh Mùi) tại Trống Đồng Palace Linh Đàm, Hà Nội.">
 <meta name="theme-color" content="#990a09">
+
+<!-- OpenGraph & Social Preview (Zalo / Facebook / Messenger) -->
+<meta property="og:type" content="website">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:site_name" content="Hải Nam &amp; Phương Thúy">
+<meta property="og:title" content="Thiệp mời cưới — Hải Nam &amp; Phương Thúy · 20.02.2027">
+<meta property="og:description" content="Trân trọng kính mời bạn đến chung vui Lễ Thành hôn của Vũ Hải Nam &amp; Lê Phương Thúy — Thứ Bảy, 20/02/2027 (15 tháng Giêng năm Đinh Mùi) tại Trống Đồng Palace Linh Đàm, Hà Nội.">
+<meta property="og:url" content="https://hinam288.github.io/hai-nam-phuong-thuy-wedding/">
+<meta property="og:image" content="https://hinam288.github.io/hai-nam-phuong-thuy-wedding/picture/og-cover.jpg">
+<meta property="og:image:secure_url" content="https://hinam288.github.io/hai-nam-phuong-thuy-wedding/picture/og-cover.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Ảnh cưới Hải Nam và Phương Thúy bên xe cổ và tà voan bay">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Thiệp mời cưới — Hải Nam &amp; Phương Thúy · 20.02.2027">
+<meta name="twitter:description" content="Thứ Bảy, 20/02/2027 (15 tháng Giêng năm Đinh Mùi) · Trống Đồng Palace Linh Đàm, Hà Nội.">
+<meta name="twitter:image" content="https://hinam288.github.io/hai-nam-phuong-thuy-wedding/picture/og-cover.jpg">
 
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,300&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -580,7 +599,7 @@ button:disabled{opacity:.6;cursor:wait}
         </div>
       </div>
 
-      <p class="hero__when">Thứ Bảy, ngày <strong>20 tháng 2 năm 2027</strong> · 10 giờ 30</p>
+      <p class="hero__when">Thứ Bảy, ngày <strong>20 tháng 2 năm 2027</strong> · 10 giờ 30<span class="hero__lunar">Tức ngày 15 tháng Giêng năm Đinh Mùi</span></p>
       <p class="hero__where">Trống Đồng Palace Linh Đàm — Khu đô thị Linh Đàm, Hoàng Mai, Hà Nội</p>
 
       <!-- Đếm ngược — ngày cưới lấy từ data ở <body> -->
@@ -611,8 +630,19 @@ button:disabled{opacity:.6;cursor:wait}
       <div class="intro__divider" aria-hidden="true"><span>♡</span></div>
       <p class="intro__message">Từ lần gặp gỡ đầu tiên, qua những chuyến đi và cả những ngày cùng nhau vượt chông gai, chúng mình đã có một hành trình thật đáng nhớ. Ngày 20 tháng Hai này, mong bạn sẽ ở bên để cùng viết nên một kỷ niệm mới.</p>
       <p class="intro__signature">Hải Nam <span>&amp;</span> Phương Thúy</p>
+      <div class="intro__parents" aria-label="Thông tin phụ huynh hai bên">
+        <div class="intro__family">
+          <span class="intro__family-side">NHÀ TRAI</span>
+          <strong class="intro__family-name">Mẹ: Vũ Thị Báu</strong>
+        </div>
+        <span class="intro__family-sep" aria-hidden="true"></span>
+        <div class="intro__family">
+          <span class="intro__family-side">NHÀ GÁI</span>
+          <strong class="intro__family-name">Mẹ: Phí Bích Quyên</strong>
+        </div>
+      </div>
       <p class="sign">Gia đình hai bên xin trân trọng kính mời.</p>
-      <p class="intro__date">20 . 02 . 2027 <span>·</span> HÀ NỘI</p>
+      <p class="intro__date">20 . 02 . 2027 <span>·</span> 15 THÁNG GIÊNG ĐINH MÙI <span>·</span> HÀ NỘI</p>
     </div>
     <a class="intro__journey" href="#cau-chuyen">Đường chúng mình đi <span aria-hidden="true">↓</span></a>
   </section>
@@ -651,10 +681,53 @@ button:disabled{opacity:.6;cursor:wait}
     <div class="wrap">
       <div class="sec-head"><h2 id="prog-h">Chương trình ngày vui</h2></div>
 
+      <div class="wedding-cal" id="weddingCalendar" aria-label="Lịch tháng Hai năm 2027">
+        <div class="wedding-cal__meta">
+          <p class="wedding-cal__eyebrow">LỊCH NGÀY CHUNG ĐÔI</p>
+          <h3 class="wedding-cal__month">Tháng Hai <span>· 2027</span></h3>
+
+          <div class="wedding-cal__detail" id="calDetail" aria-live="polite">
+            <span class="wedding-cal__tag" id="calTag">Chính tiệc · Thứ Bảy</span>
+            <strong class="wedding-cal__headline" id="calHeadline">Lễ Thành hôn &amp; Báo hỷ</strong>
+            <p class="wedding-cal__dates" id="calDates">20/02/2027 · <em>15 tháng Giêng năm Đinh Mùi</em></p>
+            <p class="wedding-cal__loc" id="calLoc">09:30 · Trống Đồng Palace Linh Đàm, Hà Nội</p>
+          </div>
+
+          <div class="wedding-cal__legend" role="group" aria-label="Chọn ngày xem chi tiết">
+            <button type="button" class="cal-pill" data-cal-day="19" aria-pressed="false">
+              <i class="cal-dot cal-dot--19" aria-hidden="true"></i>
+              <span>19/02 · Lễ Gia tiên</span>
+            </button>
+            <button type="button" class="cal-pill is-active" data-cal-day="20" aria-pressed="true">
+              <i class="cal-dot cal-dot--20" aria-hidden="true"></i>
+              <span>20/02 · Lễ Thành hôn</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="wedding-cal__board">
+          <div class="cal-weekdays" aria-hidden="true">
+            <span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span class="is-weekend">T7</span><span class="is-weekend">CN</span>
+          </div>
+          <div class="cal-grid num">
+            <span class="cal-day">1</span><span class="cal-day">2</span><span class="cal-day">3</span><span class="cal-day">4</span><span class="cal-day">5</span><span class="cal-day is-weekend">6</span><span class="cal-day is-weekend">7</span>
+            <span class="cal-day">8</span><span class="cal-day">9</span><span class="cal-day">10</span><span class="cal-day">11</span><span class="cal-day">12</span><span class="cal-day is-weekend">13</span><span class="cal-day is-weekend">14</span>
+            <span class="cal-day">15</span><span class="cal-day">16</span><span class="cal-day">17</span><span class="cal-day">18</span>
+            <button type="button" class="cal-day cal-day--event cal-day--19" data-cal-day="19" aria-pressed="false" aria-label="Thứ Sáu, 19 tháng 2 năm 2027, tức 14 tháng Giêng năm Đinh Mùi — Lễ Gia tiên và Rước dâu"><span>19</span></button>
+            <button type="button" class="cal-day cal-day--event cal-day--20 is-active is-weekend" data-cal-day="20" aria-pressed="true" aria-label="Thứ Bảy, 20 tháng 2 năm 2027, tức 15 tháng Giêng năm Đinh Mùi — Lễ Thành hôn và Báo hỷ">
+              <svg class="cal-heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.6S4.8 16.1 2.7 12C1 8.6 3 4.8 6.6 4.8c2.1 0 3.8 1.1 5.4 3 1.6-1.9 3.3-3 5.4-3 3.6 0 5.6 3.8 3.9 7.2-2.1 4.1-9.3 8.6-9.3 8.6Z"/></svg>
+              <span>20</span>
+            </button>
+            <span class="cal-day is-weekend">21</span>
+            <span class="cal-day">22</span><span class="cal-day">23</span><span class="cal-day">24</span><span class="cal-day">25</span><span class="cal-day">26</span><span class="cal-day is-weekend">27</span><span class="cal-day is-weekend">28</span>
+          </div>
+        </div>
+      </div>
+
       <div class="program__cols">
-        <div class="event">
-          <div class="event__head"><h3>Lễ Gia tiên &amp; Rước dâu</h3><span class="badge">Sáng</span></div>
-          <p class="event__when">Thứ Sáu, 19 tháng 2 — từ 07:00</p>
+        <div class="event" data-event-day="19">
+          <div class="event__head"><h3>Lễ Gia tiên &amp; Rước dâu</h3><span class="badge">Sáng · 19/02</span></div>
+          <p class="event__when">Thứ Sáu, 19 tháng 2 năm 2027 — từ 07:00 <span class="event__lunar">(14 tháng Giêng năm Đinh Mùi)</span></p>
           <p class="event__where"><strong>Nhà gái:</strong> Nam Đầm Vạc, Vĩnh Yên, Vĩnh Phúc</p>
           <ul class="run">
             <li><time>07:00</time><span>Nhà trai làm lễ vật, xin phép gia tiên</span></li>
@@ -664,9 +737,9 @@ button:disabled{opacity:.6;cursor:wait}
           </ul>
         </div>
 
-        <div class="event">
-          <div class="event__head"><h3>Lễ Thành hôn &amp; Báo hỷ</h3><span class="badge">Chính tiệc</span></div>
-          <p class="event__when">Thứ Bảy, 20 tháng 2 — từ 09:30</p>
+        <div class="event is-highlighted" data-event-day="20">
+          <div class="event__head"><h3>Lễ Thành hôn &amp; Báo hỷ</h3><span class="badge">Chính tiệc · 20/02</span></div>
+          <p class="event__when">Thứ Bảy, 20 tháng 2 năm 2027 — từ 09:30 <span class="event__lunar">(15 tháng Giêng năm Đinh Mùi)</span></p>
           <p class="event__where"><strong>Trống Đồng Palace Linh Đàm:</strong> Khu đô thị Linh Đàm, Hoàng Mai, Hà Nội</p>
           <ul class="run">
             <li><time>09:30</time><span>Đón khách, chụp hình lưu niệm</span></li>
@@ -688,8 +761,8 @@ button:disabled{opacity:.6;cursor:wait}
         <div class="venue">
           <h3>Trống Đồng Palace Linh Đàm</h3>
           <div class="venue__photos">
-            <figure><img src="https://trongdongpalace.com/wp-content/uploads/2024/02/TULIP-1024x625.png" alt="Phòng tiệc Tulip tại Trống Đồng Palace Linh Đàm" width="1024" height="625" loading="lazy"><figcaption>Không gian phòng Tulip</figcaption></figure>
-            <figure><img src="https://trongdongpalace.com/wp-content/uploads/2024/02/SANVUON-1024x627.png" alt="Sân vườn Trống Đồng Palace Linh Đàm" width="1024" height="627" loading="lazy"><figcaption>Không gian sân vườn</figcaption></figure>
+            <figure><img src="picture/venue/tulip.webp" alt="Phòng tiệc Tulip tại Trống Đồng Palace Linh Đàm" width="1024" height="625" loading="lazy" decoding="async"><figcaption>Không gian phòng Tulip</figcaption></figure>
+            <figure><img src="picture/venue/san-vuon.webp" alt="Sân vườn Trống Đồng Palace Linh Đàm" width="1024" height="627" loading="lazy" decoding="async"><figcaption>Không gian sân vườn</figcaption></figure>
           </div>
           <a class="venue__source" href="https://trongdongpalace.com/he-thong/linh-dam-park/" target="_blank" rel="noopener">Ảnh địa điểm: Trống Đồng Palace</a>
           <p>Hội trường chính ở tầng hai, có thang máy và chỗ để xe rộng. Nếu đi từ trung tâm thành phố, bạn chỉ mất khoảng hai mươi phút.</p>
@@ -853,18 +926,49 @@ button:disabled{opacity:.6;cursor:wait}
           </div>
           <p class="note-card__kicker">GỬI TRAO YÊU THƯƠNG</p>
           <h3>Hộp thư mừng</h3>
-          <p class="note-card__lead">Sự có mặt của bạn là món quà lớn nhất. Nếu bạn muốn gửi gắm thêm tình cảm, chúng mình có để sẵn một hộp thư nhỏ ở bàn đón khách.</p>
+          <p class="note-card__lead">Sự có mặt của bạn là món quà lớn nhất. Nếu muốn gửi gắm thêm tình cảm từ xa, bạn có thể quét mã QR hoặc sao chép thông tin bên dưới.</p>
 
-          <div class="gift-bank">
-            <div class="gift__row"><b>Ngân hàng</b><span>Vietcombank · Chi nhánh Hà Nội</span></div>
-            <div class="gift__row"><b>Chủ tài khoản</b><span>VU HAI NAM</span></div>
-            <div class="gift__row gift__row--acct"><b>Số tài khoản</b><span class="num" id="stk">069 100 038 3533</span></div>
-            <div class="gift__row"><b>Nội dung CK</b><span>Hai Nam - Phuong Thuy chuc mung</span></div>
+          <div class="gift-tabs" role="tablist" aria-label="Chọn mã mừng cưới chú rể hoặc cô dâu">
+            <button type="button" class="gift-tab is-active" id="giftTabGroom" role="tab" aria-selected="true" aria-controls="giftPanelGroom" data-gift-tab="groom">Chú rể · Hải Nam</button>
+            <button type="button" class="gift-tab" id="giftTabBride" role="tab" aria-selected="false" aria-controls="giftPanelBride" data-gift-tab="bride">Cô dâu · Phương Thúy</button>
           </div>
 
-          <div class="gift-actions">
-            <button class="copy copy--primary" type="button" data-copy="0691000383533">Sao chép số tài khoản</button>
-            <button class="copy copy--ghost" type="button" data-copy="Hai Nam - Phuong Thuy chuc mung">Sao chép nội dung</button>
+          <div class="gift-panel is-active" id="giftPanelGroom" role="tabpanel" aria-labelledby="giftTabGroom" data-gift-panel="groom">
+            <div class="gift-body">
+              <button type="button" class="gift-qr-card" data-qr-index="0" aria-label="Phóng to mã QR mừng cưới chú rể Vũ Hải Nam">
+                <img src="picture/qr/chu-re-vib.webp" alt="Mã VietQR VIB chú rể Vũ Hải Nam" width="680" height="800" loading="lazy" decoding="async">
+                <span class="gift-qr-zoom">Phóng to QR ↗</span>
+              </button>
+              <div class="gift-bank">
+                <div class="gift__row"><b>Ngân hàng</b><span>VIB · Quốc tế Việt Nam</span></div>
+                <div class="gift__row"><b>Chủ tài khoản</b><span>VŨ HẢI NAM</span></div>
+                <div class="gift__row gift__row--acct"><b>Số tài khoản</b><span class="num" id="stk">0057 0406 0575 779</span></div>
+                <div class="gift__row"><b>Nội dung CK</b><span>Hai Nam - Phuong Thuy chuc mung</span></div>
+              </div>
+            </div>
+            <div class="gift-actions">
+              <button class="copy copy--primary" type="button" data-copy="005704060575779">Sao chép số tài khoản</button>
+              <button class="copy copy--ghost" type="button" data-copy="Hai Nam - Phuong Thuy chuc mung">Sao chép nội dung</button>
+            </div>
+          </div>
+
+          <div class="gift-panel" id="giftPanelBride" role="tabpanel" aria-labelledby="giftTabBride" data-gift-panel="bride" hidden>
+            <div class="gift-body">
+              <button type="button" class="gift-qr-card" data-qr-index="1" aria-label="Phóng to mã QR mừng cưới cô dâu Lê Phương Thúy">
+                <img src="picture/qr/co-dau-vpbank.webp" alt="Mã VietQR VPBank cô dâu Lê Phương Thúy" width="680" height="800" loading="lazy" decoding="async">
+                <span class="gift-qr-zoom">Phóng to QR ↗</span>
+              </button>
+              <div class="gift-bank">
+                <div class="gift__row"><b>Ngân hàng</b><span>VPBank · Việt Nam Thịnh Vượng</span></div>
+                <div class="gift__row"><b>Chủ tài khoản</b><span>LÊ PHƯƠNG THÚY</span></div>
+                <div class="gift__row gift__row--acct"><b>Số tài khoản</b><span class="num">0396 852 393</span></div>
+                <div class="gift__row"><b>Nội dung CK</b><span>Hai Nam - Phuong Thuy chuc mung</span></div>
+              </div>
+            </div>
+            <div class="gift-actions">
+              <button class="copy copy--primary" type="button" data-copy="0396852393">Sao chép số tài khoản</button>
+              <button class="copy copy--ghost" type="button" data-copy="Hai Nam - Phuong Thuy chuc mung">Sao chép nội dung</button>
+            </div>
           </div>
         </article>
       </div>
@@ -1104,9 +1208,10 @@ document.getElementById('editRsvp').addEventListener('click',function(){done.hid
         t.value = text; document.body.appendChild(t); t.select();
         document.execCommand('copy'); t.remove();
       }
-      const old = btn.textContent;
-      btn.textContent = 'Đã chép: ' + text;
-      setTimeout(() => { btn.textContent = old; }, 2200);
+      const old = btn.dataset.label || (btn.dataset.label = btn.textContent);
+      clearTimeout(btn._copyTimer);
+      btn.textContent = '✓ Đã chép: ' + text;
+      btn._copyTimer = setTimeout(() => { btn.textContent = old; }, 2200);
     });
   });
 })();
@@ -1413,6 +1518,17 @@ if(openButton)openButton.addEventListener('click',startMusic,{once:true});
   const root=document.documentElement;
   let moving=false, frame=0, touch=null;
   function interactive(target){return target.closest('input,textarea,select,button,a,audio,iframe,.music-player');}
+  function inFreeScroll(target){
+    if(target && target.closest && target.closest('#cau-chuyen,#album'))return true;
+    const mid=window.innerHeight*0.45;
+    for(const id of ['cau-chuyen','album']){
+      const el=document.getElementById(id);
+      if(!el)continue;
+      const r=el.getBoundingClientRect();
+      if(r.top<=mid && r.bottom>=mid)return true;
+    }
+    return false;
+  }
   function advance(direction){
     if(moving || reduced.matches || document.body.classList.contains('is-locked'))return;
     const y=window.scrollY, height=window.innerHeight;
@@ -1433,13 +1549,18 @@ if(openButton)openButton.addEventListener('click',startMusic,{once:true});
     frame=requestAnimationFrame(tick);
   }
   window.addEventListener('wheel',function(e){
+    if(inFreeScroll(e.target)){root.style.scrollSnapType='none';return;}
     if(reduced.matches || e.ctrlKey || interactive(e.target) || document.body.classList.contains('is-locked') || Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
     e.preventDefault();
     if(Math.abs(e.deltaY)>3)advance(Math.sign(e.deltaY));
   },{passive:false});
-  window.addEventListener('touchstart',function(e){touch=e.touches.length===1&&!interactive(e.target)?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null;},{passive:true});
+  window.addEventListener('touchstart',function(e){
+    if(inFreeScroll(e.target)){root.style.scrollSnapType='none';touch=null;return;}
+    touch=e.touches.length===1&&!interactive(e.target)?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null;
+  },{passive:true});
   window.addEventListener('touchmove',function(e){
     if(!touch || e.touches.length!==1 || reduced.matches || document.body.classList.contains('is-locked'))return;
+    if(inFreeScroll(e.target)){root.style.scrollSnapType='none';touch=null;return;}
     const dy=touch.y-e.touches[0].clientY,dx=touch.x-e.touches[0].clientX;
     if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>8){e.preventDefault();if(Math.abs(dy)>35&&!touch.handled){touch.handled=true;advance(Math.sign(dy));}}
   },{passive:false});
@@ -1448,9 +1569,9 @@ if(openButton)openButton.addEventListener('click',startMusic,{once:true});
   reduced.addEventListener('change',function(){cancelAnimationFrame(frame);moving=false;root.style.scrollSnapType='';root.style.scrollBehavior='';});
 })();
 </script>
-<link rel="stylesheet" href="wedding-enhancements.css?v=20261205-notes">
+<link rel="stylesheet" href="wedding-enhancements.css?v=20261205-upgrade">
 <script src="travel-memories.js?v=20261205-photos"></script>
 <script src="prewedding-photos.js?v=20261205-photos"></script>
-<script src="wedding-enhancements.js?v=20261205-notes"></script>
+<script src="wedding-enhancements.js?v=20261205-upgrade"></script>
 </body>
 </html>

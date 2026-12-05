@@ -282,7 +282,7 @@ body.is-locked .wedding-dock{visibility:hidden;pointer-events:none}
 @media(max-width:640px){.garden-particle:nth-child(n+10){display:none}}
 @media(prefers-reduced-motion:reduce){.wedding-garden{display:none}.curtain__half--r .curtain__seal{transition:none}}
 .garden-particle--butterfly svg{filter:drop-shadow(0 0 3px #ffb5d080) drop-shadow(0 0 7px #f58bb540)}
-/* RSVP invitation, shown ten seconds after opening the card. */
+/* RSVP invitation, shown thirty seconds after opening the card. */
 body.rsvp-alert-open{overflow:hidden}
 .invitation-alert{width:min(560px,calc(100vw - 28px));max-width:none;max-height:calc(100dvh - 32px);margin:auto;padding:30px clamp(18px,4vw,32px) 20px;border:1px solid #c9ac6b99;border-radius:28px;background:linear-gradient(145deg,#fffdf7,#f3ecdc);color:var(--ink);box-shadow:0 28px 90px #1c040466,inset 0 1px 0 #fff;overscroll-behavior:contain}
 .invitation-alert::backdrop{background:#2f080899;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
@@ -774,8 +774,8 @@ body:has(.memory-dialog[open]){overflow:hidden}
 .gift-bank .gift__row b{font-weight:600;font-size:.74rem;letter-spacing:.03em;color:#8c6a34;text-transform:uppercase}
 .gift-bank .gift__row--acct .num{font-family:var(--display);font-weight:700;font-size:1.12rem;letter-spacing:.06em;color:#990a09}
 
-.gift-actions{display:grid;grid-template-columns:1.15fr .85fr;gap:10px;margin-top:14px}
-.gift-actions .copy{margin:0;border-radius:999px;padding:.72rem 1rem;font-size:12.5px;font-weight:600;letter-spacing:.02em;cursor:pointer}
+.gift-actions{display:grid;grid-template-columns:1.08fr .92fr;gap:10px;margin-top:14px}
+.gift-actions .copy{margin:0;border-radius:999px;padding:.72rem .75rem;font-size:12px;font-weight:600;letter-spacing:.015em;white-space:nowrap;cursor:pointer}
 .gift-actions .copy--primary{background:linear-gradient(135deg,#a81210,#740808);color:#fff7e6;border:1px solid #d9b86c99;box-shadow:0 8px 20px #6507062e,inset 0 1px 0 #ffe8b338}
 .gift-actions .copy--primary:hover{background:linear-gradient(135deg,#b91715,#800a09);color:#fff;border-color:#e5c87e}
 .gift-actions .copy--ghost{background:#fffaf0;color:#7a1110;border:1px solid #c9ac6b88}
@@ -792,4 +792,145 @@ body:has(.memory-dialog[open]){overflow:hidden}
 @media(max-width:440px){
   .gift-bank .gift__row{grid-template-columns:1fr;gap:2px}
   .swatch-item i{width:32px;height:32px}
+}
+
+
+/* Free native scrolling in long sections (#cau-chuyen & #album), Lunar dates, Parents block, Interactive Feb 2027 Calendar & Dual-QR Gift Card. */
+html{scroll-snap-type:y proximity}
+#main > #cau-chuyen,#main > #album{scroll-snap-align:none;scroll-snap-stop:normal}
+
+.hero__lunar{display:block;margin-top:2px;font-family:var(--display);font-style:italic;font-size:.9em;color:rgba(244,218,152,.9);letter-spacing:.015em}
+@media(min-width:1000px){.hero__lunar{font-size:13.5px;margin-top:3px}}
+@media(max-width:640px){.hero__lunar{font-size:11.5px}}
+
+/* Parents credit inside the frosted glass invitation card (#loi-moi). */
+.intro__parents{display:grid;grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr);align-items:center;gap:12px;max-width:440px;margin:14px auto 4px;padding:10px 16px;border-radius:14px;background:rgba(255,252,244,.55);border:1px solid rgba(168,135,63,.38);box-shadow:inset 0 1px 0 rgba(255,255,255,.75)}
+.intro__family{display:flex;flex-direction:column;align-items:center;gap:2px;text-align:center}
+.intro__family-side{font:600 9px/1.35 var(--body);letter-spacing:.2em;color:#9a742e}
+.intro__family-name{font:600 clamp(13.5px,1.4vw,16px)/1.35 var(--display);color:#750d0c;letter-spacing:-.005em}
+.intro__family-sep{width:1px;height:28px;background:linear-gradient(transparent,#c9ac6b99,transparent)}
+.intro__invitation{padding-top:32px;padding-bottom:28px}
+.intro .intro__signature{margin-top:16px}
+.intro--invitation .sign{margin-top:8px}
+.intro .intro__date{margin-top:12px}
+@media(max-width:640px){
+  .intro__invitation{padding:28px 20px 24px}
+  .intro__parents{gap:8px;padding:9px 10px;margin-top:12px}
+  .intro__family-side{font-size:8px;letter-spacing:.16em}
+  .intro__family-name{font-size:13px}
+  .intro .intro__date{letter-spacing:.11em}
+}
+
+/* Interactive February 2027 Wedding Calendar & refined ceremony cards (#chuong-trinh). */
+#main > .program{padding:clamp(34px,5.5vw,60px) 0 116px;background:radial-gradient(ellipse at 82% 18%,#efe3cc80,transparent 56%),var(--ivory)}
+#chuong-trinh .wrap{max-width:1040px}
+#chuong-trinh .sec-head{margin-bottom:clamp(18px,3vw,28px)}
+
+.wedding-cal{position:relative;display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:clamp(18px,3.2vw,36px);align-items:center;margin:0 auto clamp(24px,3.8vw,38px);padding:clamp(20px,2.8vw,30px) clamp(20px,3vw,34px);border:1px solid #c9ac6b7a;border-radius:22px;background:radial-gradient(ellipse at top left,#fffdf9,#f7efe0 86%);box-shadow:0 18px 46px #2d09090c,inset 0 1px 0 #fff}
+.wedding-cal::before{content:"";position:absolute;inset:9px;border:1px solid #c9ac6b35;border-radius:15px;pointer-events:none}
+
+.wedding-cal__meta{position:relative;z-index:1;display:flex;flex-direction:column;gap:10px}
+.wedding-cal__eyebrow{margin:0;font:600 9.5px/1.3 var(--body);letter-spacing:.22em;color:#9d7833}
+.wedding-cal__month{margin:0;font:600 clamp(1.55rem,2.4vw,2.1rem)/1.12 var(--display);color:#750d0c}
+.wedding-cal__month span{font-weight:500;font-style:italic;color:#a57f37}
+
+.wedding-cal__detail{padding:12px 15px;border-radius:14px;background:rgba(255,255,255,.78);border:1px solid #c9ac6b4a;box-shadow:0 6px 18px #2d090908}
+.wedding-cal__detail.is-switching{animation:cal-detail-in .28s cubic-bezier(.22,.61,.36,1) both}
+.wedding-cal__tag{display:inline-block;padding:2px 9px;border-radius:999px;background:#990a0912;border:1px solid #990a0924;font:600 10px/1.5 var(--body);letter-spacing:.06em;text-transform:uppercase;color:#8e1211;margin-bottom:5px}
+.wedding-cal__headline{display:block;font:600 1.08rem/1.3 var(--display);color:#650b0a}
+.wedding-cal__dates{margin:4px 0 2px;font-size:.86rem;line-height:1.45;color:#5a3736}
+.wedding-cal__dates em{font-family:var(--display);font-style:italic;color:#956e28;font-size:.94rem}
+.wedding-cal__loc{margin:0;font-size:.8rem;line-height:1.45;color:#78605d}
+
+.wedding-cal__legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.cal-pill{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;border:1px solid #c9ac6b66;background:#fffbf3;color:#622322;font:500 12px/1.2 var(--body);cursor:pointer;transition:background .22s ease,color .22s ease,border-color .22s ease,transform .18s ease,box-shadow .22s ease}
+.cal-pill:hover{border-color:#990a09;transform:translateY(-1px)}
+.cal-pill.is-active{background:linear-gradient(135deg,#a81210,#740808);border-color:#d9b86c;color:#fff7e6;box-shadow:0 6px 16px #7408082a}
+.cal-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.cal-dot--19{background:#c59b46;box-shadow:0 0 0 2px #c59b4633}
+.cal-dot--20{background:#b41413;box-shadow:0 0 0 2px #b4141333}
+.cal-pill.is-active .cal-dot--19{background:#f3d286;box-shadow:0 0 0 2px #fff4d233}
+.cal-pill.is-active .cal-dot--20{background:#ffe5a8;box-shadow:0 0 0 2px #fff4d233}
+
+.wedding-cal__board{position:relative;z-index:1;padding:14px 14px 12px;border-radius:16px;background:rgba(255,253,248,.82);border:1px solid #c9ac6b44;box-shadow:inset 0 1px 0 #fff}
+.cal-weekdays,.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;align-items:center}
+.cal-weekdays{padding-bottom:8px;margin-bottom:6px;border-bottom:1px dashed #c9ac6b4d}
+.cal-weekdays span{font:600 10.5px/1.2 var(--body);letter-spacing:.08em;color:#8a6b3b}
+.cal-weekdays .is-weekend{color:#a82322}
+
+.cal-day{position:relative;height:38px;display:grid;place-items:center;font:500 13.5px/1 var(--body);color:#5c3c3a;border-radius:50%;user-select:none}
+.cal-day.is-weekend{color:#9a3231}
+.cal-day--event{border:0;background:transparent;padding:0;cursor:pointer;transition:transform .22s cubic-bezier(.22,.61,.36,1),box-shadow .22s ease,background .22s ease,color .22s ease}
+.cal-day--event:hover{transform:scale(1.09)}
+.cal-day--event:active{transform:scale(.97)}
+.cal-day--event span{position:relative;z-index:1;font-weight:700}
+
+.cal-day--19{width:34px;height:34px;margin:auto;border:1.5px solid #c59b46;background:#fff8e6;color:#7e5714}
+.cal-day--19.is-active{background:linear-gradient(135deg,#c99d45,#9b7223);border-color:#e8cb88;color:#fffbf0;box-shadow:0 0 0 4px #c59b4628,0 6px 14px #8f681f33}
+
+.cal-day--20,.cal-day.cal-day--20{width:40px;height:40px;margin:auto;color:#fffaf0}
+.cal-day--20 .cal-heart{position:absolute;inset:1px;z-index:1;width:calc(100% - 2px);height:calc(100% - 2px);fill:#990a09;filter:drop-shadow(0 4px 10px rgba(153,10,9,.32));transition:transform .28s cubic-bezier(.22,.61,.36,1),fill .22s ease}
+.cal-day--20 span{position:relative;z-index:2;font-size:13.5px;font-weight:700;color:#fffaf0;text-shadow:0 1px 2px rgba(68,4,4,.35);transform:translateY(-1px)}
+.cal-day--20.is-active .cal-heart{fill:#b01110;animation:cal-heart-pulse 2.8s ease-in-out infinite}
+.cal-day--20:not(.is-active) .cal-heart{fill:#b95150;opacity:.88}
+
+/* Soft synchronized highlight on the two ceremony cards below */
+#chuong-trinh .event{padding:18px 20px;border-radius:18px;border:1px solid #c9ac6b44;border-top:2px solid var(--brass);background:#fffdf8cc;cursor:pointer;transition:border-color .28s ease,box-shadow .28s ease,background .28s ease,transform .22s ease}
+#chuong-trinh .event:hover{border-color:#c9ac6b88;transform:translateY(-2px)}
+#chuong-trinh .event.is-highlighted{border-color:#c9ac6ba8;border-top-color:#990a09;background:#fffdf9;box-shadow:0 14px 34px #65070614}
+.event__lunar{display:inline-block;font-family:var(--display);font-style:italic;color:#99732b;margin-left:3px}
+
+@keyframes cal-detail-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@keyframes cal-heart-pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.075)}}
+
+@media(max-width:760px){
+  .wedding-cal{grid-template-columns:1fr;gap:14px;padding:18px 16px}
+  .wedding-cal__meta{text-align:center;align-items:center}
+  .wedding-cal__detail{width:100%;text-align:center}
+  .wedding-cal__legend{justify-content:center}
+  .cal-day{height:35px;font-size:13px}
+  .cal-day--20{width:38px;height:38px}
+}
+@media(max-width:440px){
+  #chuong-trinh .event{padding:15px 14px}
+  .wedding-cal__board{padding:10px 8px}
+  .cal-day{height:33px;font-size:12.5px}
+  .cal-pill{font-size:11.5px;padding:6px 11px}
+}
+
+/* Dual-QR Gift Box Tabs & Zoomable VietQR Card (#luu-y). */
+.gift-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:4px;margin:0 0 14px;border-radius:999px;background:#efe4ceaa;border:1px solid #c9ac6b5c}
+.gift-tab{border:0;border-radius:999px;padding:8px 10px;background:transparent;color:#6c3433;font:600 12px/1.2 var(--body);cursor:pointer;transition:background .22s ease,color .22s ease,box-shadow .22s ease}
+.gift-tab:hover{color:#990a09}
+.gift-tab.is-active{background:linear-gradient(135deg,#a81210,#740808);color:#fff7e6;box-shadow:0 5px 14px #6507062e}
+
+.gift-panel{display:flex;flex-direction:column;flex:1}
+.gift-panel[hidden]{display:none}
+.gift-panel.is-active{animation:gift-panel-in .24s cubic-bezier(.22,.61,.36,1) both}
+@keyframes gift-panel-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+.gift-body{display:grid;grid-template-columns:148px minmax(0,1fr);gap:14px;align-items:stretch;margin-top:auto}
+.gift-qr-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 8px 6px;border-radius:14px;border:1px solid #c9ac6b7a;background:#fff;box-shadow:0 8px 22px #2d090910;cursor:pointer;overflow:hidden;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.gift-qr-card:hover{transform:translateY(-2px);border-color:#990a09;box-shadow:0 12px 26px #6507061c}
+.gift-qr-card img{width:100%;height:auto;aspect-ratio:680/800;object-fit:contain;display:block;border-radius:8px}
+.gift-qr-zoom{margin-top:4px;font:600 10px/1.2 var(--body);letter-spacing:.03em;color:#8e682a}
+
+.gift-body .gift-bank{margin-top:0;display:flex;flex-direction:column;justify-content:center;padding:10px 13px}
+.gift-body .gift-bank .gift__row{display:flex;flex-direction:column;gap:2px;padding:6px 0}
+.gift-body .gift-bank .gift__row b{font-size:10px;letter-spacing:.06em;padding:0}
+.gift-body .gift-bank .gift__row span{font-size:.85rem;line-height:1.35;word-break:break-word}
+.gift-body .gift-bank .gift__row--acct .num{font-size:1.05rem;letter-spacing:.05em}
+
+@media(max-width:520px){
+  .wedding-cal__dates em{display:block;margin-top:2px}
+  .gift-tab{font-size:11px;padding:8px 6px;white-space:nowrap}
+  .gift-body{grid-template-columns:1fr;gap:12px}
+  .gift-qr-card{width:min(210px,68vw);margin:0 auto;padding:10px 10px 8px}
+  .gift-body .gift-bank{text-align:center}
+  .gift-body .gift-bank .gift__row{align-items:center}
+}
+
+@media(prefers-reduced-motion:reduce){
+  .wedding-cal__detail.is-switching,.cal-day--20.is-active .cal-heart,.gift-panel.is-active{animation:none}
+  .cal-day--event,.cal-pill,#chuong-trinh .event,.gift-qr-card,.gift-tab{transition:none}
 }

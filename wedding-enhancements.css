@@ -340,7 +340,7 @@ body.rsvp-alert-open{overflow:hidden}
 .chapter__photos figcaption{font-size:9px;padding:4px!important}
 .venue__photos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0 5px}
 .venue__photos figure{margin:0;overflow:hidden;border:1px solid #c9ac6b55;border-radius:12px;background:#ffffff0a}
-.venue__photos img{width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;display:block}
+.venue__photos img{width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;display:block}
 .venue__photos figcaption{font-size:11px;padding:9px;color:var(--brass-lt)}
 .venue__source{font-size:10px;color:var(--brass-lt)}
 .album__slideshow{text-align:center}.album__slideshow .btn{border-radius:10px}
@@ -639,3 +639,35 @@ body:has(.memory-dialog[open]){overflow:hidden}
 .wedding-dock .music-list__num{min-width:18px;font-size:10px;color:#efd397;opacity:.85}
 .wedding-dock .music-list__name{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .wedding-dock .music-list__artist{font-size:10px;color:#f2dfbe99;white-space:nowrap}
+
+/* Fit the entire Venue (#dia-diem) section within one single desktop screen above the bottom dock. */
+@media(min-width:961px){
+  #main > .place{min-height:100svh;padding:clamp(18px,2.8svh,36px) 0 112px;display:flex;flex-direction:column;justify-content:center}
+  .place > .wrap{max-width:1180px;width:min(calc(100% - 64px),1180px)}
+  .place .sec-head{margin-bottom:clamp(12px,2svh,24px)}
+  .place .sec-head h2{font-size:clamp(1.65rem,2.4vw,2.35rem)}
+  .place__grid{grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:clamp(24px,3.8vw,56px);align-items:center}
+  .venue h3{font-size:clamp(1.35rem,2vw,2rem);margin:0 0 10px;line-height:1.18}
+  .venue__photos{gap:10px;margin:0 0 4px}
+  .venue__photos img{aspect-ratio:16/10;max-height:clamp(112px,19svh,185px)}
+  .venue__photos figcaption{font-size:10.5px;padding:6px 8px}
+  .venue__source{display:inline-block;margin-bottom:8px;font-size:10px}
+  .venue p{font-size:clamp(.82rem,1.05vw,.92rem);line-height:1.55;max-width:none;margin:0 0 8px}
+  .venue__facts{margin:10px 0 14px;gap:6px}
+  .venue__facts li{padding-bottom:6px;font-size:clamp(.82rem,1.05vw,.9rem);grid-template-columns:5.5rem 1fr;gap:.75rem}
+  .venue__facts b{font-size:.78rem}
+  .venue__actions{margin-top:12px;gap:10px}
+  .venue__actions .btn{padding:.62rem 1.35rem;font-size:.82rem}
+  .place .map.map--heart{max-width:min(440px,48svh);margin-bottom:26px}
+  .place .map__heart-caption{top:calc(100% + 4px);font-size:clamp(.78rem,1.15vw,.92rem)}
+}
+@media(min-width:961px) and (max-height:740px){
+  #main > .place{padding:14px 0 102px}
+  .place .sec-head{margin-bottom:10px}
+  .venue h3{margin-bottom:6px}
+  .venue__photos img{max-height:110px}
+  .venue__facts{margin:7px 0 10px;gap:4px}
+  .venue__facts li{padding-bottom:4px;font-size:.8rem}
+  .venue__actions{margin-top:8px}
+  .place .map.map--heart{max-width:min(360px,44svh)}
+}

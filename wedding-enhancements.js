@@ -451,8 +451,10 @@
   });
 
   const qr = document.querySelector('.gift__qr img');
-  qr.addEventListener('error', () => { qr.hidden = true; });
-  if (qr.complete && !qr.naturalWidth) qr.hidden = true;
+  if (qr) {
+    qr.addEventListener('error', () => { qr.hidden = true; });
+    if (qr.complete && !qr.naturalWidth) qr.hidden = true;
+  }
 
   const story = document.querySelector('.story__list');
   const connector = document.createElementNS('http://www.w3.org/2000/svg', 'svg');

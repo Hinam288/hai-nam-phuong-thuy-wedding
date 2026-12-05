@@ -740,3 +740,56 @@ body:has(.memory-dialog[open]){overflow:hidden}
   .people-pills{gap:6px}
   .people-pill span{height:38px;font-size:13px}
 }
+
+/* Luxury matched editorial cards for "Vài điều nhỏ trước ngày vui" (#luu-y). */
+#main > .notes{padding:clamp(34px,5vw,56px) 0 112px;background:radial-gradient(ellipse at 18% 20%,#f3e7d1,transparent 58%),radial-gradient(ellipse at 85% 80%,#f2e3cc,transparent 55%),#faf5ea;border-block:1px solid #c9ac6b38}
+#luu-y .wrap{max-width:1060px}
+.notes__head{display:block!important;text-align:center;margin:0 auto clamp(18px,2.8vw,28px)!important}
+.notes__head::before,.notes__head::after{display:none!important}
+.notes__eyebrow{margin:0 0 6px;font:600 10px/1.4 var(--body);letter-spacing:.24em;color:#a07c34}
+.notes__head h2{margin:0;color:var(--ink)}
+.notes__rule{display:flex;align-items:center;justify-content:center;gap:14px;max-width:150px;margin:10px auto 0;color:#b89242;font-size:14px}
+.notes__rule::before,.notes__rule::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,transparent,#c9ac6b99)}
+.notes__rule::after{transform:scaleX(-1)}
+
+#luu-y .notes__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,2.8vw,28px);align-items:stretch}
+.note-card{position:relative;display:flex;flex-direction:column;padding:clamp(22px,2.8vw,30px) clamp(20px,2.8vw,32px);border:1px solid #c9ac6b80;border-radius:22px;background:radial-gradient(ellipse at top,#fffdf8,#f7efe0 85%);box-shadow:0 18px 46px #2d09090d,inset 0 1px 0 #fff}
+.note-card::before{content:"";position:absolute;inset:9px;border:1px solid #c9ac6b38;border-radius:15px;pointer-events:none}
+.note-card__crest{width:48px;height:48px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#fff9ec,#f1e2c2);border:1px solid #c9ac6b88;color:#990a09;box-shadow:0 6px 18px #990a0914,inset 0 1px 0 #fff}
+.note-card__kicker{margin:0 0 5px;text-align:center;font:600 9px/1.4 var(--body);letter-spacing:.16em;color:#a07c34}
+.note-card h3{margin:0 0 12px;text-align:center;font:500 clamp(1.32rem,1.9vw,1.65rem)/1.22 var(--display);color:#750d0c}
+.note-card > p{font-size:.9rem;line-height:1.72;color:#553937;margin:0 0 10px;text-align:center}
+.note-card__lead{font-style:italic;color:#684b49!important;margin-bottom:14px!important}
+
+.dress-palette{margin-top:auto;padding-top:14px;border-top:1px dashed #c9ac6b55;text-align:center}
+.dress-palette__label{display:block;font-size:11px;letter-spacing:.04em;color:#8e6d36;margin-bottom:10px}
+#luu-y .swatches{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0}
+.swatch-item{display:flex;flex-direction:column;align-items:center;gap:6px}
+.swatch-item i{width:34px;height:34px;border-radius:50%;border:2px solid #fffdf8;box-shadow:0 0 0 1px #c9ac6b88,0 5px 14px #2d090918;display:block}
+.swatch-item small{font-size:11px;color:#6b4e4c}
+
+.gift-bank{margin-top:auto;padding:10px 15px;border-radius:14px;background:#ffffffbf;border:1px solid #c9ac6b48;box-shadow:inset 0 1px 0 #fff}
+.gift-bank .gift__row{display:grid;grid-template-columns:6.4rem 1fr;gap:6px 12px;align-items:baseline;padding:7px 0;border-bottom:1px dashed #c9ac6b40;font-size:.87rem;color:#4a2625}
+.gift-bank .gift__row:last-child{border-bottom:0}
+.gift-bank .gift__row b{font-weight:600;font-size:.74rem;letter-spacing:.03em;color:#8c6a34;text-transform:uppercase}
+.gift-bank .gift__row--acct .num{font-family:var(--display);font-weight:700;font-size:1.12rem;letter-spacing:.06em;color:#990a09}
+
+.gift-actions{display:grid;grid-template-columns:1.15fr .85fr;gap:10px;margin-top:14px}
+.gift-actions .copy{margin:0;border-radius:999px;padding:.72rem 1rem;font-size:12.5px;font-weight:600;letter-spacing:.02em;cursor:pointer}
+.gift-actions .copy--primary{background:linear-gradient(135deg,#a81210,#740808);color:#fff7e6;border:1px solid #d9b86c99;box-shadow:0 8px 20px #6507062e,inset 0 1px 0 #ffe8b338}
+.gift-actions .copy--primary:hover{background:linear-gradient(135deg,#b91715,#800a09);color:#fff;border-color:#e5c87e}
+.gift-actions .copy--ghost{background:#fffaf0;color:#7a1110;border:1px solid #c9ac6b88}
+.gift-actions .copy--ghost:hover{background:#7a1110;color:#fff7e6;border-color:#7a1110}
+
+@media(min-width:781px){
+  #main > .notes{min-height:100svh;padding:clamp(20px,2.8svh,36px) 0 112px;display:flex;flex-direction:column;justify-content:center}
+}
+
+@media(max-width:780px){
+  #luu-y .notes__grid{grid-template-columns:1fr;gap:18px}
+  .gift-actions{grid-template-columns:1fr}
+}
+@media(max-width:440px){
+  .gift-bank .gift__row{grid-template-columns:1fr;gap:2px}
+  .swatch-item i{width:32px;height:32px}
+}

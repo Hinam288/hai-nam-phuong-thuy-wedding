@@ -219,10 +219,12 @@
   invitationAlert.innerHTML = `
     <button class="invitation-alert__close" type="button" aria-label="Đóng lời mời xác nhận">×</button>
     <header class="invitation-alert__heading">
-      <img class="invitation-alert__logo" src="picture/LOGO.svg" width="72" height="72" alt="">
-      <p>HẢI NAM &amp; PHƯƠNG THÚY</p>
+      <img class="invitation-alert__logo" src="picture/LOGO.svg" width="68" height="68" alt="">
+      <p class="invitation-alert__names">HẢI NAM &amp; PHƯƠNG THÚY</p>
+      <p class="invitation-alert__date">20 . 02 . 2027 · HÀ NỘI</p>
       <h2 id="invitation-alert-title">Hẹn bạn ngày chung vui</h2>
-      <p id="invitation-alert-description">Bạn sẽ đến chung vui cùng chúng mình chứ?<br>Để lại lời hồi đáp để chúng mình đón tiếp bạn chu đáo nhé.</p>
+      <div class="invitation-alert__rule" aria-hidden="true"><span>♡</span></div>
+      <p id="invitation-alert-description">Để lại lời hồi đáp để chúng mình chuẩn bị chỗ ngồi và đón tiếp bạn thật chu đáo nhé.</p>
     </header>
     <div class="rsvp invitation-alert__content"></div>
     <button class="invitation-alert__later" type="button">Để mình xem thiệp trước</button>`;

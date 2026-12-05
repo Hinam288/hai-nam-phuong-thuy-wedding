@@ -854,51 +854,56 @@ button:disabled{opacity:.6;cursor:wait}
           <form id="rsvpForm" novalidate>
             <fieldset class="fieldset">
               <legend class="legend">Thông tin của bạn</legend>
-
               <div class="grid2">
-              <div class="field">
-                <label for="r-name">Họ và tên người xác nhận</label>
-                <input id="r-name" name="name" type="text" autocomplete="name" required placeholder="Vũ Phương A">
-              </div>
-
+                <div class="field">
+                  <label for="r-name">Họ và tên</label>
+                  <input id="r-name" name="name" type="text" autocomplete="name" required placeholder="Nguyễn Văn A">
+                </div>
                 <div class="field">
                   <label for="r-phone">Số điện thoại</label>
                   <input id="r-phone" name="phone" type="tel" autocomplete="tel" required placeholder="09xx xxx xxx">
                 </div>
-</div>
+              </div>
             </fieldset>
 
             <fieldset class="fieldset">
-              <legend class="legend">Bạn sẽ đến chứ?</legend>
+              <legend class="legend">Bạn sẽ đến chung vui chứ?</legend>
               <div class="field">
-                <div class="seg">
-                  <label class="seg__opt"><input type="radio" name="attend" value="no"><span>Vắng mặt</span></label>
-                  <label class="seg__opt"><input type="radio" name="attend" value="yes" checked><span>Có mặt</span></label>
-                  <label class="seg__opt"><input type="radio" name="attend" value="maybe"><span>Chưa chắc</span></label>
+                <div class="seg seg--binary">
+                  <label class="seg__opt seg__opt--yes">
+                    <input type="radio" name="attend" value="yes" checked>
+                    <span class="seg__card">
+                      <i class="seg__icon" aria-hidden="true">✓</i>
+                      <strong>Chắc chắn tham dự</strong>
+                      <small>Hẹn gặp cô dâu &amp; chú rể</small>
+                    </span>
+                  </label>
+                  <label class="seg__opt seg__opt--no">
+                    <input type="radio" name="attend" value="no">
+                    <span class="seg__card">
+                      <i class="seg__icon" aria-hidden="true">✕</i>
+                      <strong>Rất tiếc, vắng mặt</strong>
+                      <small>Gửi lời chúc từ xa</small>
+                    </span>
+                  </label>
                 </div>
               </div>
 
-              <div class="grid2">
-                <div class="field">
-                  <label for="r-people">Số người tham dự (tính cả bạn)</label>
-                  <select id="r-people" name="people">
-                    <option>1</option><option selected>2</option><option>3</option>
-                    <option>4</option><option>5</option><option>Nhiều hơn — ghi chú bên dưới</option>
-                  </select>
-                </div>
-                <div class="field">
-                  <label for="r-kids">Trẻ nhỏ đi cùng</label>
-                  <select id="r-kids" name="kids">
-                    <option selected>Không có</option><option>1 bé</option><option>2 bé</option><option>3 bé trở lên</option>
-                  </select>
+              <div class="field rsvp-people" id="rsvpPeopleField">
+                <span class="lbl" id="r-people-label">Số người tham dự (tính cả bạn)</span>
+                <div class="people-pills" role="radiogroup" aria-labelledby="r-people-label">
+                  <label class="people-pill"><input type="radio" name="people" value="1"><span>1</span></label>
+                  <label class="people-pill"><input type="radio" name="people" value="2" checked><span>2</span></label>
+                  <label class="people-pill"><input type="radio" name="people" value="3"><span>3</span></label>
+                  <label class="people-pill"><input type="radio" name="people" value="4"><span>4</span></label>
+                  <label class="people-pill"><input type="radio" name="people" value="5"><span>5</span></label>
+                  <label class="people-pill"><input type="radio" name="people" value="Nhiều hơn — ghi chú bên dưới"><span>5+</span></label>
                 </div>
               </div>
-
-
 
               <div class="field">
                 <label for="r-note">Lời nhắn cho cô dâu chú rể</label>
-                <textarea id="r-note" name="note" placeholder="Tên những người đi cùng, hoặc một câu chúc…"></textarea>
+                <textarea id="r-note" name="note" placeholder="Tên người đi cùng, hoặc một lời chúc ngọt ngào…"></textarea>
               </div>
 
               <div class="rsvp__foot">
@@ -988,9 +993,9 @@ const CONFIG = {
 
 /* ---------- 3. RSVP: gửi Telegram theo mẫu ---------- */
 (function(){
-const form=document.getElementById('rsvpForm'),done=document.getElementById('rsvpDone'),hint=document.getElementById('formHint');
+const form=document.getElementById('rsvpForm'),done=document.getElementById('rsvpDone'),hint=document.getElementById('formHint'),peopleField=document.getElementById('rsvpPeopleField');
 const field=name=>form.elements.namedItem(name);
-const labels={yes:'THAM DỰ',no:'VẮNG MẶT',maybe:'CHƯA CHẮC'};
+const labels={yes:'THAM DỰ',no:'VẮNG MẶT'};
 const button=form.querySelector('button[type="submit"]');
 let sending=false;
 let lastSubmission='', submissionId='';
@@ -998,57 +1003,58 @@ hint.setAttribute('role','status');
 field('name').maxLength=120;
 field('phone').maxLength=25;
 field('note').maxLength=2000;
-const status=document.createElement('p');
-status.className='rsvp-status';status.setAttribute('role','status');
-form.querySelector('.seg').after(status);
-function selection(){status.dataset.attend=field('attend').value;status.textContent='Lựa chọn của bạn: '+labels[field('attend').value];}
-form.addEventListener('change',selection);selection();
-form.addEventListener('submit',async function(e){
-e.preventDefault();if(sending)return;
-field('name').value=field('name').value.trim();
-field('phone').setCustomValidity('');
-if(!/^[+]?[0-9 ().-]{8,25}$/.test(field('phone').value.trim()) || field('phone').value.replace(/\D/g,'').length<8)field('phone').setCustomValidity('Vui lòng nhập số điện thoại hợp lệ, ít nhất 8 chữ số.');
-if(!form.reportValidity())return;
-const attend=field('attend').value,name=field('name').value;
-const payload={
-
-
-'Đám cưới':'Vũ Hải Nam & Lê Phương Thúy',
-'Ngày cưới':'20/02/2027',
-'Địa điểm':'Trống Đồng Palace Linh Đàm',
-'Trạng thái':labels[attend],
-'Họ và tên':name,
-'Số điện thoại':field('phone').value.trim(),
-// Compatibility with the deployed Worker; these are no longer guest inputs.
-'Email':'Không thu thập',
-'Điểm đón xe':'Không áp dụng',
-'Ăn kiêng':'Không thu thập',
-'Số người tham dự':attend==='no'?'0':field('people').value,
-'Trẻ nhỏ đi cùng':attend==='no'?'Không áp dụng':field('kids').value,
-'Lời nhắn':field('note').value.trim()||'Không có',
-'Thời gian gửi':new Date().toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})
-};
-
-const fingerprint=JSON.stringify([attend,name,field('phone').value.trim(),field('people').value,field('kids').value,field('note').value]);
-if(fingerprint!==lastSubmission){submissionId=crypto.randomUUID();lastSubmission=fingerprint;}
-payload.submissionId=submissionId;
-sending=true;button.disabled=true;button.textContent='Đang gửi…';hint.textContent='Đang gửi thông tin xác nhận…';
-const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),45000);
-try{
-const response=await fetch(CONFIG.rsvpEndpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload),signal:controller.signal});
-const result=await response.json();
-if(!response.ok || !(result.success===true || result.success==='true')){
-  const failure=new Error('Submission rejected');failure.status=response.status;throw failure;
+function syncAttend(){
+  const attend=field('attend').value;
+  const coming=attend!=='no';
+  if(peopleField)peopleField.hidden=!coming;
+  field('note').placeholder=coming?'Tên người đi cùng, hoặc một lời chúc ngọt ngào…':'Gửi lời chúc phúc đến Hải Nam & Phương Thúy…';
 }
-done.dataset.attend=attend;
-done.querySelector('h3').textContent=labels[attend];
-document.getElementById('doneMsg').textContent='Cảm ơn '+name+'. Thông tin '+labels[attend].toLowerCase()+' của bạn đã được dịch vụ tiếp nhận.';
-form.hidden=true;document.getElementById('rsvpAside').hidden=true;done.hidden=false;
-done.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
-}catch(error){
-const messages={400:'Thông tin chưa được dịch vụ chấp nhận. Vui lòng kiểm tra họ tên và số điện thoại.',403:'Đường link website này chưa được cấp quyền gửi xác nhận.',503:'Dịch vụ xác nhận chưa được cấu hình xong. Vui lòng thử lại sau.',502:'Dịch vụ chưa xác nhận được việc chuyển tin. Vui lòng kiểm tra với cô dâu chú rể trước khi gửi lại.'};
-hint.textContent=error.name==='AbortError'?'Chưa xác định được kết quả gửi vì kết nối quá lâu. Thông tin vẫn được giữ lại; vui lòng kiểm tra trước khi gửi lại.':(messages[error.status]||'Không kết nối được dịch vụ xác nhận. Vui lòng thử lại sau hoặc liên hệ cô dâu chú rể. Thông tin bạn điền vẫn được giữ nguyên.');
-}finally{clearTimeout(timeout);sending=false;button.disabled=false;button.textContent='Gửi xác nhận';}
+form.addEventListener('change',syncAttend);syncAttend();
+form.addEventListener('submit',async function(e){
+  e.preventDefault();if(sending)return;
+  field('name').value=field('name').value.trim();
+  field('phone').setCustomValidity('');
+  if(!/^[+]?[0-9 ().-]{8,25}$/.test(field('phone').value.trim()) || field('phone').value.replace(/\D/g,'').length<8)field('phone').setCustomValidity('Vui lòng nhập số điện thoại hợp lệ, ít nhất 8 chữ số.');
+  if(!form.reportValidity())return;
+  const attend=field('attend').value,name=field('name').value,peopleVal=field('people').value||'1';
+  const payload={
+    'Đám cưới':'Vũ Hải Nam & Lê Phương Thúy',
+    'Ngày cưới':'20/02/2027',
+    'Địa điểm':'Trống Đồng Palace Linh Đàm',
+    'Trạng thái':labels[attend],
+    'Họ và tên':name,
+    'Số điện thoại':field('phone').value.trim(),
+    // Compatibility with the deployed Worker; these are no longer guest inputs.
+    'Email':'Không thu thập',
+    'Điểm đón xe':'Không áp dụng',
+    'Ăn kiêng':'Không thu thập',
+    'Số người tham dự':attend==='no'?'0':peopleVal,
+    'Trẻ nhỏ đi cùng':'Không thu thập',
+    'Lời nhắn':field('note').value.trim()||'Không có',
+    'Thời gian gửi':new Date().toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})
+  };
+  const fingerprint=JSON.stringify([attend,name,field('phone').value.trim(),attend==='no'?'0':peopleVal,field('note').value]);
+  if(fingerprint!==lastSubmission){submissionId=crypto.randomUUID();lastSubmission=fingerprint;}
+  payload.submissionId=submissionId;
+  sending=true;button.disabled=true;button.textContent='Đang gửi…';hint.textContent='Đang gửi thông tin xác nhận…';
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),45000);
+  try{
+    const response=await fetch(CONFIG.rsvpEndpoint,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload),signal:controller.signal});
+    const result=await response.json();
+    if(!response.ok || !(result.success===true || result.success==='true')){
+      const failure=new Error('Submission rejected');failure.status=response.status;throw failure;
+    }
+    done.dataset.attend=attend;
+    done.querySelector('h3').textContent=attend==='yes'?'Hẹn gặp bạn ngày chung vui':'Cảm ơn lời hồi đáp của bạn';
+    document.getElementById('doneMsg').textContent=attend==='yes'
+      ?('Cảm ơn '+name+'. Chúng mình đã ghi nhận '+peopleVal+' khách tham dự và rất mong được đón tiếp bạn vào ngày 20/02/2027.')
+      :('Cảm ơn '+name+' đã báo sớm và gửi lời chúc đến chúng mình. Rất tiếc khi không thể gặp bạn hôm đó, hẹn sớm gặp lại nhé.');
+    form.hidden=true;document.getElementById('rsvpAside').hidden=true;done.hidden=false;
+    done.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  }catch(error){
+    const messages={400:'Thông tin chưa được dịch vụ chấp nhận. Vui lòng kiểm tra họ tên và số điện thoại.',403:'Đường link website này chưa được cấp quyền gửi xác nhận.',503:'Dịch vụ xác nhận chưa được cấu hình xong. Vui lòng thử lại sau.',502:'Dịch vụ chưa xác nhận được việc chuyển tin. Vui lòng kiểm tra với cô dâu chú rể trước khi gửi lại.'};
+    hint.textContent=error.name==='AbortError'?'Chưa xác định được kết quả gửi vì kết nối quá lâu. Thông tin vẫn được giữ lại; vui lòng kiểm tra trước khi gửi lại.':(messages[error.status]||'Không kết nối được dịch vụ xác nhận. Vui lòng thử lại sau hoặc liên hệ cô dâu chú rể. Thông tin bạn điền vẫn được giữ nguyên.');
+  }finally{clearTimeout(timeout);sending=false;button.disabled=false;button.textContent='Gửi xác nhận';}
 });
 field('phone').addEventListener('input',()=>field('phone').setCustomValidity(''));
 document.getElementById('editRsvp').textContent='Gửi thông tin cập nhật';
@@ -1409,9 +1415,9 @@ if(openButton)openButton.addEventListener('click',startMusic,{once:true});
   reduced.addEventListener('change',function(){cancelAnimationFrame(frame);moving=false;root.style.scrollSnapType='';root.style.scrollBehavior='';});
 })();
 </script>
-<link rel="stylesheet" href="wedding-enhancements.css?v=20261205-venue">
+<link rel="stylesheet" href="wedding-enhancements.css?v=20261205-rsvp">
 <script src="travel-memories.js?v=20261205-photos"></script>
 <script src="prewedding-photos.js?v=20261205-photos"></script>
-<script src="wedding-enhancements.js?v=20261205-concepts"></script>
+<script src="wedding-enhancements.js?v=20261205-rsvp"></script>
 </body>
 </html>

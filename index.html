@@ -1093,13 +1093,24 @@ document.getElementById('editRsvp').addEventListener('click',function(){done.hid
 <div class="music-player" id="musicWidget" role="region" aria-label="Nhạc cưới">
 <button class="music-launch" id="musicLaunch" type="button" aria-label="Phát nhạc"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 5v14l11-7z"/></svg></button>
 <div class="music-panel" id="musicPanel" hidden>
-<div class="music-heading"><span>NHẠC CHO NGÀY CHUNG ĐÔI</span><button id="musicClose" aria-label="Thu gọn trình phát">×</button></div>
-<div class="music-track"><img src="picture/prewedding/aodai-02.webp" alt="" width="64" height="64"><div aria-live="polite"><strong id="musicTitle">Music Open</strong><small id="musicArtist">Bài 1 / 2 · Mở đầu</small></div><span class="music-heart" aria-hidden="true">♥</span></div>
+<div class="music-heading"><span>NHẠC CHO NGÀY CHUNG ĐÔI</span><button id="musicClose" type="button" aria-label="Thu gọn trình phát">×</button></div>
+<div class="music-track"><img src="picture/prewedding/aodai-02.webp" alt="" width="58" height="58"><div aria-live="polite"><strong id="musicTitle">Music Open</strong><small id="musicArtist">Bài 1 / 2 · Mở đầu</small></div><span class="music-heart" aria-hidden="true">♥</span></div>
 <div class="music-progress"><input id="musicSeek" type="range" min="0" max="100" value="0" step=".1" aria-label="Vị trí phát nhạc" disabled><div><span id="musicElapsed">0:00</span><span id="musicDuration">0:00</span></div></div>
-<div class="music-controls"><span title="Lặp lại" aria-label="Đang lặp lại">↻</span><button id="musicToggle" aria-label="Phát nhạc">▶</button><label class="music-volume"><span aria-hidden="true">♫</span><input id="musicVolume" type="range" min="0" max="1" step=".01" value=".55" aria-label="Âm lượng"></label></div>
+<div class="music-controls">
+  <button id="musicRepeat" class="music-icon-btn" type="button" aria-pressed="false" title="Đang lặp lại danh sách" aria-label="Chế độ lặp lại"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></button>
+  <button id="musicPrev" class="music-icon-btn" type="button" aria-label="Bài trước"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg></button>
+  <button id="musicToggle" type="button" aria-label="Phát nhạc">▶</button>
+  <button id="musicNext" class="music-icon-btn" type="button" aria-label="Bài tiếp theo"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg></button>
+  <span class="music-controls__spacer" aria-hidden="true"></span>
+</div>
+<div class="music-volume-row">
+  <button id="musicMute" class="music-icon-btn" type="button" aria-label="Tắt tiếng" aria-pressed="false"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path class="vol-wave" d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></button>
+  <input id="musicVolume" type="range" min="0" max="1" step=".01" value=".55" aria-label="Âm lượng" aria-valuetext="55%">
+  <span id="musicVolumeVal" class="music-volume-val">55%</span>
+</div>
 <p id="musicStatus" role="status" hidden></p>
 </div>
-<audio id="weddingAudio" autoplay preload="auto" src="music-open.mp3"></audio>
+<audio id="weddingAudio" preload="auto" src="music-open.mp3"></audio>
 </div>
 <style>
 .music-player{position:fixed;left:max(20px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));z-index:70;font-family:var(--body);color:#fff}
@@ -1123,64 +1134,185 @@ document.getElementById('editRsvp').addEventListener('click',function(){done.hid
 <script>
 (function(){
 const widget=document.getElementById('musicWidget'),panel=document.getElementById('musicPanel'),launch=document.getElementById('musicLaunch'),toggle=document.getElementById('musicToggle'),audio=document.getElementById('weddingAudio'),seek=document.getElementById('musicSeek'),status=document.getElementById('musicStatus');
-const settings=document.getElementById('musicSettings');
+const settings=document.getElementById('musicSettings'),prevBtn=document.getElementById('musicPrev'),nextBtn=document.getElementById('musicNext'),repeatBtn=document.getElementById('musicRepeat'),muteBtn=document.getElementById('musicMute'),volumeInput=document.getElementById('musicVolume'),volumeVal=document.getElementById('musicVolumeVal');
 const playlist=[
   {src:'music-open.mp3',title:'Music Open',detail:'Bài 1 / 2 · Mở đầu'},
   {src:'enchanted.mp3',title:'Enchanted',detail:'Bài 2 / 2 · Joseph William Morgan · Taylor Swift cover'}
 ];
-let trackIndex=0;
-audio.addEventListener('ended',function(){
-  trackIndex=(trackIndex+1)%playlist.length;
+let trackIndex=0, repeatOne=false, isSeeking=false, savedVolume=0.55;
+let volumeContext=null, volumeGain=null, nativeVolumeSupported=null;
+
+function checkNativeVolume(){
+  if(nativeVolumeSupported!==null)return nativeVolumeSupported;
+  const probe=document.createElement('audio');
+  probe.volume=0.5;
+  nativeVolumeSupported=Math.abs(probe.volume-0.5)<0.05;
+  return nativeVolumeSupported;
+}
+
+function applyVolume(level){
+  const clamped=Math.max(0,Math.min(1,Number(level)||0));
+  const pct=Math.round(clamped*100);
+  volumeInput.value=String(clamped);
+  volumeInput.setAttribute('aria-valuetext',pct+'%');
+  if(volumeVal)volumeVal.textContent=pct+'%';
+  if(muteBtn){
+    const muted=clamped===0;
+    muteBtn.setAttribute('aria-pressed',String(muted));
+    muteBtn.setAttribute('aria-label',muted?'Bật tiếng':'Tắt tiếng');
+    muteBtn.classList.toggle('is-muted',muted);
+  }
+  if(clamped>0)savedVolume=clamped;
+  audio.muted=clamped===0;
+  if(checkNativeVolume()){
+    audio.volume=clamped;
+    return;
+  }
+  const AudioEngine=window.AudioContext||window.webkitAudioContext;
+  if(!AudioEngine)return;
+  try{
+    if(!volumeContext){
+      volumeContext=new AudioEngine();
+      volumeGain=volumeContext.createGain();
+      volumeGain.gain.value=clamped;
+      volumeContext.createMediaElementSource(audio).connect(volumeGain);
+      volumeGain.connect(volumeContext.destination);
+    }
+    volumeGain.gain.setTargetAtTime(clamped,volumeContext.currentTime,0.02);
+    if(volumeContext.state==='suspended')volumeContext.resume().catch(function(){});
+  }catch{}
+}
+
+function loadTrack(index, shouldPlay){
+  trackIndex=(index+playlist.length)%playlist.length;
   const track=playlist[trackIndex];
   document.getElementById('musicTitle').textContent=track.title;
   document.getElementById('musicArtist').textContent=track.detail;
+  status.hidden=true;
   audio.src=track.src;
-  audio.load();progress();
-  audio.play().catch(function(){status.hidden=false;status.textContent='Bấm phát để tiếp tục bài tiếp theo nhé.';sync();});
+  audio.load();
+  progress();
+  if(shouldPlay){
+    if(volumeContext && volumeContext.state==='suspended')volumeContext.resume().catch(function(){});
+    audio.play().catch(function(){
+      status.hidden=false;
+      status.textContent='Bấm nút Phát để tiếp tục nghe bài này nhé.';
+      sync();
+    });
+  }
+}
+
+audio.addEventListener('ended',function(){
+  if(repeatOne){
+    audio.currentTime=0;
+    audio.play().catch(function(){});
+  }else{
+    loadTrack(trackIndex+1,true);
+  }
 });
-function expand(open){panel.hidden=!open;settings.setAttribute('aria-expanded',String(open));}
-function togglePlayback(){if(volumeContext && volumeContext.state!=='running')volumeContext.resume().catch(()=>{});if(audio.paused)audio.play().catch(function(){status.hidden=false;status.textContent='Chưa phát được nhạc. Bạn thử bấm phát lại nhé.';expand(true);});else audio.pause();}
+
+function expand(open){
+  panel.hidden=!open;
+  settings.setAttribute('aria-expanded',String(open));
+}
+function togglePlayback(){
+  if(volumeContext && volumeContext.state==='suspended')volumeContext.resume().catch(function(){});
+  if(audio.paused){
+    audio.play().catch(function(){
+      status.hidden=false;
+      status.textContent='Chưa phát được nhạc. Bạn thử bấm Phát lại nhé.';
+      expand(true);
+    });
+  }else{
+    audio.pause();
+  }
+}
+
 launch.addEventListener('click',togglePlayback);
-settings.addEventListener('click',function(){expand(panel.hidden);if(!panel.hidden)document.getElementById('musicClose').focus();});
+settings.addEventListener('click',function(){
+  expand(panel.hidden);
+  if(!panel.hidden)document.getElementById('musicClose').focus();
+});
 document.getElementById('musicClose').addEventListener('click',function(){expand(false);launch.focus();});
-document.addEventListener('pointerdown',function(e){if(!widget.contains(e.target)&&!settings.contains(e.target))expand(false);});
-widget.addEventListener('keydown',function(e){if(e.key==='Escape'){expand(false);launch.focus();}});
-widget.addEventListener('focusout',function(e){if(e.relatedTarget && !widget.contains(e.relatedTarget) && e.relatedTarget!==settings)expand(false);});
+document.addEventListener('pointerdown',function(e){
+  if(!panel.hidden && !widget.contains(e.target) && !settings.contains(e.target))expand(false);
+});
+widget.addEventListener('keydown',function(e){if(e.key==='Escape' && !panel.hidden){expand(false);launch.focus();}});
 toggle.addEventListener('click',togglePlayback);
+prevBtn.addEventListener('click',function(){
+  if(audio.currentTime>3){audio.currentTime=0;progress();}
+  else loadTrack(trackIndex-1,true);
+});
+nextBtn.addEventListener('click',function(){loadTrack(trackIndex+1,true);});
+repeatBtn.addEventListener('click',function(){
+  repeatOne=!repeatOne;
+  repeatBtn.setAttribute('aria-pressed',String(repeatOne));
+  repeatBtn.classList.toggle('is-active',repeatOne);
+  repeatBtn.title=repeatOne?'Đang lặp lại bài hiện tại':'Đang lặp lại danh sách';
+});
+muteBtn.addEventListener('click',function(){
+  const cur=Number(volumeInput.value);
+  applyVolume(cur>0?0:(savedVolume||0.55));
+});
+
 function sync(){
   const label=audio.paused?'Phát nhạc':'Tạm dừng nhạc';
-  toggle.textContent=audio.paused?'▶':'Ⅱ';toggle.setAttribute('aria-label',label);
+  toggle.textContent=audio.paused?'▶':'Ⅱ';
+  toggle.setAttribute('aria-label',label);
   launch.setAttribute('aria-label',label);
   launch.querySelector('path').setAttribute('d',audio.paused?'M8 5v14l11-7z':'M6 5h4v14H6z M14 5h4v14h-4z');
   if(!audio.paused)status.hidden=true;
 }
-audio.addEventListener('play',sync);audio.addEventListener('pause',sync);sync();
-function time(value){if(!Number.isFinite(value))return '0:00';return Math.floor(value/60)+':'+String(Math.floor(value%60)).padStart(2,'0');}
-function progress(){const valid=Number.isFinite(audio.duration)&&audio.duration>0;seek.disabled=!valid;seek.max=valid?audio.duration:100;seek.value=audio.currentTime;document.getElementById('musicElapsed').textContent=time(audio.currentTime);document.getElementById('musicDuration').textContent=time(audio.duration);}
-audio.addEventListener('loadedmetadata',progress);audio.addEventListener('timeupdate',progress);progress();
-seek.addEventListener('input',function(){if(Number.isFinite(audio.duration))audio.currentTime=Number(seek.value);});
-// Web Audio gain also adjusts this track on iOS, where native media volume is restricted.
-let volumeContext=null,volumeGain=null;
-const volumeInput=document.getElementById('musicVolume');
-function changeVolume(){
-  const level=Number(volumeInput.value);
-  volumeInput.setAttribute('aria-valuetext',Math.round(level*100)+'%');
-  const AudioEngine=window.AudioContext||window.webkitAudioContext;
-  if(!AudioEngine){audio.volume=level;return;}
-  try{
-    if(!volumeContext){
-      volumeContext=new AudioEngine();volumeGain=volumeContext.createGain();
-      volumeGain.gain.value=level;
-      volumeContext.createMediaElementSource(audio).connect(volumeGain);
-      volumeGain.connect(volumeContext.destination);audio.volume=1;
-    }
-    volumeGain.gain.setTargetAtTime(level,volumeContext.currentTime,.02);
-    volumeContext.resume().catch(function(){status.hidden=false;status.textContent='Bấm Phát nhạc để tiếp tục điều chỉnh âm lượng.';});
-  }catch{audio.volume=level;}
+audio.addEventListener('play',sync);
+audio.addEventListener('pause',sync);
+sync();
+
+function time(value){
+  if(!Number.isFinite(value)||value<0)return '0:00';
+  return Math.floor(value/60)+':'+String(Math.floor(value%60)).padStart(2,'0');
 }
-volumeInput.addEventListener('input',changeVolume);
-volumeInput.addEventListener('change',changeVolume);
-audio.addEventListener('error',function(){status.hidden=false;status.textContent='Không tải được nhạc. Vui lòng tải lại trang.';});
+function progress(){
+  const valid=Number.isFinite(audio.duration)&&audio.duration>0;
+  seek.disabled=!valid;
+  if(valid)seek.max=String(audio.duration);
+  if(!isSeeking){
+    seek.value=valid?String(audio.currentTime):'0';
+    document.getElementById('musicElapsed').textContent=time(audio.currentTime);
+  }
+  document.getElementById('musicDuration').textContent=time(audio.duration);
+}
+['loadedmetadata','durationchange','canplay','timeupdate'].forEach(function(ev){audio.addEventListener(ev,progress);});
+progress();
+
+function startSeek(){isSeeking=true;}
+function commitSeek(){
+  if(Number.isFinite(audio.duration)&&audio.duration>0){
+    audio.currentTime=Math.max(0,Math.min(audio.duration,Number(seek.value)||0));
+  }
+  isSeeking=false;
+  progress();
+}
+seek.addEventListener('pointerdown',startSeek);
+seek.addEventListener('touchstart',startSeek,{passive:true});
+seek.addEventListener('input',function(){
+  const val=Number(seek.value)||0;
+  document.getElementById('musicElapsed').textContent=time(val);
+  if(!isSeeking && Number.isFinite(audio.duration)&&audio.duration>0){
+    audio.currentTime=val;
+  }
+});
+seek.addEventListener('change',commitSeek);
+seek.addEventListener('pointerup',commitSeek);
+seek.addEventListener('pointercancel',function(){isSeeking=false;progress();});
+
+volumeInput.addEventListener('input',function(){applyVolume(volumeInput.value);});
+volumeInput.addEventListener('change',function(){applyVolume(volumeInput.value);});
+applyVolume(0.55);
+
+audio.addEventListener('error',function(){
+  status.hidden=false;
+  status.textContent='Không tải được nhạc. Bạn thử chuyển bài hoặc tải lại trang nhé.';
+});
 })();
 </script>
 <script>
@@ -1244,9 +1376,9 @@ if(openButton)openButton.addEventListener('click',startMusic,{once:true});
   reduced.addEventListener('change',function(){cancelAnimationFrame(frame);moving=false;root.style.scrollSnapType='';root.style.scrollBehavior='';});
 })();
 </script>
-<link rel="stylesheet" href="wedding-enhancements.css?v=20261205-photos">
+<link rel="stylesheet" href="wedding-enhancements.css?v=20261205-music">
 <script src="travel-memories.js?v=20261205-photos"></script>
 <script src="prewedding-photos.js?v=20261205-photos"></script>
-<script src="wedding-enhancements.js?v=20261205-photos"></script>
+<script src="wedding-enhancements.js?v=20261205-music"></script>
 </body>
 </html>

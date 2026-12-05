@@ -599,3 +599,30 @@ body:has(.memory-dialog[open]){overflow:hidden}
   .photo-counter{left:14px;top:20px;font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){.pw-card img,.chapter__photo--journey img,.pw-card figcaption{transition:none}.pw-card:hover img,.chapter__photo--journey:hover img{transform:none}}
+
+/* Refined ruby-and-gold music control panel: crisp readability, centered transport, volume bar. */
+.wedding-dock .music-panel{background:linear-gradient(155deg,rgba(112,11,11,.97),rgba(68,7,7,.985))!important;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid #e7cd9578!important;box-shadow:0 20px 55px #1c030388,inset 0 1px 0 #ffe9bd38!important;color:#fff8ec!important;padding:18px 18px 16px!important}
+.wedding-dock .music-heading{color:#efd397;margin-bottom:14px}
+.wedding-dock .music-heading button{color:#f5dfb0;border-radius:50%;transition:background .2s,color .2s}
+.wedding-dock .music-heading button:hover{background:#ffffff18;color:#fff}
+.wedding-dock .music-track{align-items:center}
+.wedding-dock .music-track img{width:58px;height:58px;flex-shrink:0;object-fit:cover;object-position:50% 22%;border-radius:10px;border:1px solid #e7cd9566;box-shadow:0 4px 12px #1c030344}
+.wedding-dock .music-track strong{color:#fff9ee;font-size:15.5px}
+.wedding-dock .music-track small{color:#f2dfbecc;font-size:11.5px;line-height:1.4}
+.wedding-dock .music-heart{color:#efd397!important;font-size:16px;padding-left:6px}
+.wedding-dock .music-progress{margin-top:15px}
+.wedding-dock .music-progress input{touch-action:none}
+.wedding-dock .music-progress>div{color:#f2dfbecc;font-size:10.5px;margin-top:2px}
+.wedding-dock .music-controls{display:grid;grid-template-columns:36px 36px 48px 36px 36px;align-items:center;justify-content:center;gap:10px;margin-top:10px}
+.wedding-dock .music-controls__spacer{width:36px;height:36px;display:block}
+.wedding-dock .music-icon-btn{width:36px;height:36px;border-radius:50%;background:transparent;color:#f3ddb1;transition:background .2s,color .2s,transform .18s}
+.wedding-dock .music-icon-btn:hover{background:#ffffff18;color:#fff7e4;transform:scale(1.06)}
+.wedding-dock .music-icon-btn:focus-visible{outline:2px solid #efd397;outline-offset:2px}
+.wedding-dock .music-icon-btn.is-active{background:#e7cd9526;color:#ffe4a0;box-shadow:inset 0 0 0 1px #e7cd9566}
+.wedding-dock .music-icon-btn.is-muted .vol-wave{opacity:.25}
+.wedding-dock #musicToggle{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#e2c280,#a88336)!important;color:#fffaf0!important;font-size:19px;box-shadow:0 4px 14px #1f040455,inset 0 1px 0 #fff5;transition:transform .18s}
+.wedding-dock #musicToggle:hover{transform:scale(1.05)}
+.wedding-dock .music-volume-row{display:flex;align-items:center;gap:10px;margin-top:12px;padding-top:10px;border-top:1px solid #e7cd9526}
+.wedding-dock .music-volume-row input{flex:1;width:auto;min-height:32px;touch-action:none;accent-color:#e8cb88}
+.wedding-dock .music-volume-val{min-width:34px;text-align:right;font-size:11px;color:#f2dfbecc;font-variant-numeric:tabular-nums}
+.wedding-dock #musicStatus{color:#ffe6b5;font-size:11.5px;margin-top:8px;text-align:center}

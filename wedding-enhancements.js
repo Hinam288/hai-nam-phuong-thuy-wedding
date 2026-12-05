@@ -237,6 +237,11 @@
   ['wheel', 'touchstart', 'touchmove', 'touchend'].forEach(type => invitationAlert.addEventListener(type, event => event.stopPropagation(), {passive: true}));
   function showInvitationAlert() {
     if (!document.getElementById('rsvpDone').hidden || rsvpForm.querySelector('button[type="submit"]').disabled) return;
+    const musicPanel = document.getElementById('musicPanel');
+    if (musicPanel && !musicPanel.hidden) {
+      setTimeout(showInvitationAlert, 6000);
+      return;
+    }
     const otherDialog = document.querySelector('dialog[open]');
     if (otherDialog) {
       otherDialog.addEventListener('close', showInvitationAlert, {once: true});

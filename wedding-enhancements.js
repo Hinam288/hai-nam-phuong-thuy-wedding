@@ -214,6 +214,7 @@
   rsvpContent.before(rsvpHome);
   const invitationAlert = document.createElement('dialog');
   invitationAlert.className = 'invitation-alert';
+  invitationAlert.tabIndex = -1;
   invitationAlert.setAttribute('aria-labelledby', 'invitation-alert-title');
   invitationAlert.setAttribute('aria-describedby', 'invitation-alert-description');
   invitationAlert.innerHTML = `
@@ -235,6 +236,7 @@
     if (invitationAlert.open) invitationAlert.close();
   };
   let savedScrollY = 0;
+  let savedSnapType = '';
   let rsvpInteracted = false;
   rsvpForm.addEventListener('input', () => { rsvpInteracted = true; }, {once: true});
   rsvpForm.addEventListener('focusin', () => {
@@ -248,13 +250,36 @@
       if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) closeAlert();
     }
   });
+  // Prevent background page scrolling while modal is open WITHOUT toggling body overflow (which resets scrollTop to 0 on iOS Safari / Zalo WebView).
+  const blockBgScroll = event => {
+    if (!invitationAlert.open) return;
+    if (!event.target.closest('.invitation-alert__scroll')) {
+      event.preventDefault();
+    }
+  };
+  window.addEventListener('wheel', blockBgScroll, {passive: false, capture: true});
+  window.addEventListener('touchmove', blockBgScroll, {passive: false, capture: true});
+
+  function pinBackgroundScroll(targetY) {
+    const restore = () => {
+      if (Math.abs(window.scrollY - targetY) > 1) {
+        window.scrollTo({top: targetY, left: 0, behavior: 'instant'});
+      }
+    };
+    restore();
+    requestAnimationFrame(restore);
+    setTimeout(restore, 60);
+  }
+
   invitationAlert.addEventListener('close', () => {
     rsvpHome.after(rsvpContent);
+    const homeParent = rsvpHome.parentElement;
+    if (homeParent) homeParent.style.minHeight = '';
     document.body.classList.remove('rsvp-alert-open');
-    // Restore previous scroll position cleanly if the browser nudged it while opening top-layer modal.
-    if (Math.abs(window.scrollY - savedScrollY) > 40) {
-      window.scrollTo({top: savedScrollY, behavior: 'instant'});
-    }
+    pinBackgroundScroll(savedScrollY);
+    requestAnimationFrame(() => {
+      document.documentElement.style.scrollSnapType = savedSnapType;
+    });
   });
   ['wheel', 'touchstart', 'touchmove', 'touchend'].forEach(type => invitationAlert.addEventListener(type, event => event.stopPropagation(), {passive: true}));
   function isRsvpSectionVisible() {
@@ -277,6 +302,10 @@
       return;
     }
     savedScrollY = window.scrollY;
+    savedSnapType = document.documentElement.style.scrollSnapType;
+    document.documentElement.style.scrollSnapType = 'none';
+    const homeParent = rsvpHome.parentElement;
+    if (homeParent) homeParent.style.minHeight = `${homeParent.offsetHeight}px`;
     invitationAlert.querySelector('.invitation-alert__content').append(rsvpContent);
     // Ensure every element inside the moved form is immediately visible (never stuck in scroll-reveal opacity:0).
     rsvpContent.querySelectorAll('.motion-ready').forEach(el => {
@@ -287,7 +316,8 @@
     invitationAlert.showModal();
     const scroller = invitationAlert.querySelector('.invitation-alert__scroll');
     if (scroller) scroller.scrollTop = 0;
-    invitationAlert.querySelector('.invitation-alert__close').focus({preventScroll: true});
+    invitationAlert.focus({preventScroll: true});
+    pinBackgroundScroll(savedScrollY);
   }
   document.getElementById('openBtn').addEventListener('click', () => {
     setTimeout(showInvitationAlert, 30000);

@@ -936,8 +936,9 @@ html{scroll-snap-type:y proximity}
 }
 
 
-/* Mobile-safe fixed top-layer RSVP dialog: never override UA position:fixed, smooth inner scroll, crisp frame, zero blank form/textarea clipping. */
-html,body{overflow-x:clip}
+/* Mobile-safe fixed top-layer RSVP dialog: never toggle body overflow (prevents iOS/Zalo scroll-to-top reset), smooth inner scroll, crisp frame, zero blank form/textarea clipping. */
+#main{overflow-x:clip}
+body.rsvp-alert-open{overflow:visible!important}
 .invitation-alert{position:fixed!important;inset:0;margin:auto;width:min(540px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 28px);padding:0!important;overflow:hidden!important;border:1px solid #c9ac6baa;border-radius:26px;background:radial-gradient(ellipse at top,#fffdf8,#f6eedf 72%,#efe4cf);box-shadow:0 30px 95px #1f040475,inset 0 1px 0 #fff}
 .invitation-alert[open]{display:flex;flex-direction:column}
 .invitation-alert::before{z-index:3;inset:9px;border-radius:19px}

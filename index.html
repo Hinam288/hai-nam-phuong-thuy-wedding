@@ -1530,7 +1530,7 @@ if(openButton)openButton.addEventListener('click',startMusic,{once:true});
     return false;
   }
   function advance(direction){
-    if(moving || reduced.matches || document.body.classList.contains('is-locked'))return;
+    if(moving || reduced.matches || document.body.classList.contains('is-locked') || document.querySelector('dialog[open]'))return;
     const y=window.scrollY, height=window.innerHeight;
     const stops=Array.from(document.querySelectorAll('#main > header,#main > section,#main > footer')).map(el=>Math.max(0,el.getBoundingClientRect().top+y-(parseFloat(getComputedStyle(root).scrollPaddingTop)||0)));
     const next=direction>0?stops.find(top=>top>y+8):stops.slice().reverse().find(top=>top<y-8);
@@ -1549,12 +1549,14 @@ if(openButton)openButton.addEventListener('click',startMusic,{once:true});
     frame=requestAnimationFrame(tick);
   }
   window.addEventListener('wheel',function(e){
+    if(document.querySelector('dialog[open]'))return;
     if(inFreeScroll(e.target)){root.style.scrollSnapType='none';return;}
     if(reduced.matches || e.ctrlKey || interactive(e.target) || document.body.classList.contains('is-locked') || Math.abs(e.deltaY)<=Math.abs(e.deltaX))return;
     e.preventDefault();
     if(Math.abs(e.deltaY)>3)advance(Math.sign(e.deltaY));
   },{passive:false});
   window.addEventListener('touchstart',function(e){
+    if(document.querySelector('dialog[open]')){touch=null;return;}
     if(inFreeScroll(e.target)){root.style.scrollSnapType='none';touch=null;return;}
     touch=e.touches.length===1&&!interactive(e.target)?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null;
   },{passive:true});
@@ -1569,9 +1571,9 @@ if(openButton)openButton.addEventListener('click',startMusic,{once:true});
   reduced.addEventListener('change',function(){cancelAnimationFrame(frame);moving=false;root.style.scrollSnapType='';root.style.scrollBehavior='';});
 })();
 </script>
-<link rel="stylesheet" href="wedding-enhancements.css?v=20261205-rsvpfix">
+<link rel="stylesheet" href="wedding-enhancements.css?v=20261205-rsvpfix2">
 <script src="travel-memories.js?v=20261205-photos"></script>
 <script src="prewedding-photos.js?v=20261205-photos"></script>
-<script src="wedding-enhancements.js?v=20261205-rsvpfix"></script>
+<script src="wedding-enhancements.js?v=20261205-rsvpfix2"></script>
 </body>
 </html>

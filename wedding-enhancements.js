@@ -345,7 +345,7 @@
   portraits.className = 'hero__portraits hero__portraits--couple';
   const portrait = document.createElement('figure');
   portrait.className = 'hero__portrait hero__portrait--couple';
-  portrait.innerHTML = '<button type="button" aria-label="Xem lớn ảnh cưới Hải Nam và Phương Thúy"><img src="picture/prewedding/rung-01.webp" alt="Ảnh cưới Hải Nam và Phương Thúy giữa khu rừng cổ tích" width="1600" height="1067" fetchpriority="high"></button>';
+  portrait.innerHTML = '<button type="button" aria-label="Xem lớn ảnh cưới Hải Nam và Phương Thúy"><img src="picture/prewedding/xe-01.webp" alt="Ảnh cưới Hải Nam và Phương Thúy bên xe cổ và tà voan bay" width="1600" height="1067" fetchpriority="high"></button>';
   portraits.append(portrait);
   heroTitle.after(portraits);
   portraits.before(document.querySelector('.hero__logo'));
@@ -502,8 +502,8 @@
   portrait.querySelector('button').addEventListener('click', () => {
     const allHero = Array.isArray(window.PREWEDDING_PHOTOS) && window.PREWEDDING_PHOTOS.length
       ? window.PREWEDDING_PHOTOS.map(p => ({ src: p.src, alt: p.caption, caption: `${p.conceptLabel} · ${p.caption}` }))
-      : [{ src: 'picture/prewedding/rung-01.webp', alt: 'Ảnh cưới Hải Nam & Phương Thúy', caption: 'Hải Nam & Phương Thúy' }];
-    const heroIdx = Math.max(0, allHero.findIndex(p => p.src === 'picture/prewedding/rung-01.webp'));
+      : [{ src: 'picture/prewedding/xe-01.webp', alt: 'Ảnh cưới Hải Nam & Phương Thúy', caption: 'Hải Nam & Phương Thúy' }];
+    const heroIdx = Math.max(0, allHero.findIndex(p => p.src === 'picture/prewedding/xe-01.webp'));
     showPhotoList(allHero, heroIdx);
   });
 

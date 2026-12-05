@@ -1114,6 +1114,7 @@ document.getElementById('editRsvp').addEventListener('click',function(){done.hid
   <input id="musicVolume" type="range" min="0" max="1" step=".01" value=".55" aria-label="Âm lượng" aria-valuetext="55%">
   <span id="musicVolumeVal" class="music-volume-val">55%</span>
 </div>
+<div class="music-list" id="musicList" aria-label="Danh sách bài hát" hidden></div>
 <p id="musicStatus" role="status" hidden></p>
 </div>
 <audio id="weddingAudio" preload="auto" src="music-open.mp3"></audio>
@@ -1137,14 +1138,16 @@ document.getElementById('editRsvp').addEventListener('click',function(){done.hid
 @keyframes music-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.music-panel{animation:none}.music-launch{transition:none}}
 </style>
+<script src="wedding-playlist.js?v=20261205-music2"></script>
 <script>
 (function(){
-const widget=document.getElementById('musicWidget'),panel=document.getElementById('musicPanel'),launch=document.getElementById('musicLaunch'),toggle=document.getElementById('musicToggle'),audio=document.getElementById('weddingAudio'),seek=document.getElementById('musicSeek'),status=document.getElementById('musicStatus');
+const widget=document.getElementById('musicWidget'),panel=document.getElementById('musicPanel'),launch=document.getElementById('musicLaunch'),toggle=document.getElementById('musicToggle'),audio=document.getElementById('weddingAudio'),seek=document.getElementById('musicSeek'),status=document.getElementById('musicStatus'),listEl=document.getElementById('musicList');
 const settings=document.getElementById('musicSettings'),prevBtn=document.getElementById('musicPrev'),nextBtn=document.getElementById('musicNext'),repeatBtn=document.getElementById('musicRepeat'),muteBtn=document.getElementById('musicMute'),volumeInput=document.getElementById('musicVolume'),volumeVal=document.getElementById('musicVolumeVal');
-const playlist=[
-  {src:'music-open.mp3',title:'Music Open',detail:'Bài 1 / 2 · Mở đầu'},
-  {src:'enchanted.mp3',title:'Enchanted',detail:'Bài 2 / 2 · Joseph William Morgan · Taylor Swift cover'}
+const playlist=(Array.isArray(window.WEDDING_PLAYLIST)&&window.WEDDING_PLAYLIST.length)?window.WEDDING_PLAYLIST:[
+  {src:'music-open.mp3',title:'Music Open',artist:'Mở đầu'},
+  {src:'music/moi-duyen-vang.mp3',title:'Mối Duyên Vàng',artist:'Tuấn Cry'}
 ];
+function trackDetail(i){const t=playlist[i];return 'Bài '+(i+1)+' / '+playlist.length+(t.artist?' · '+t.artist:'');}
 let trackIndex=0, repeatOne=false, isSeeking=false, savedVolume=0.55;
 let volumeContext=null, volumeGain=null, nativeVolumeSupported=null;
 
@@ -1189,11 +1192,31 @@ function applyVolume(level){
   }catch{}
 }
 
+function syncList(){
+  if(!listEl)return;
+  Array.prototype.forEach.call(listEl.children,function(btn,i){
+    btn.setAttribute('aria-current',String(i===trackIndex));
+  });
+}
+function buildList(){
+  if(!listEl || playlist.length<2)return;
+  listEl.hidden=false;
+  listEl.innerHTML='';
+  playlist.forEach(function(t,i){
+    const btn=document.createElement('button');
+    btn.type='button';btn.className='music-list__item';
+    btn.innerHTML='<span class="music-list__num">'+String(i+1).padStart(2,'0')+'</span><span class="music-list__name">'+t.title+'</span>'+(t.artist?'<span class="music-list__artist">'+t.artist+'</span>':'');
+    btn.addEventListener('click',function(){if(i===trackIndex){if(audio.paused)togglePlayback();}else loadTrack(i,true);});
+    listEl.appendChild(btn);
+  });
+  syncList();
+}
 function loadTrack(index, shouldPlay){
   trackIndex=(index+playlist.length)%playlist.length;
   const track=playlist[trackIndex];
   document.getElementById('musicTitle').textContent=track.title;
-  document.getElementById('musicArtist').textContent=track.detail;
+  document.getElementById('musicArtist').textContent=trackDetail(trackIndex);
+  syncList();
   status.hidden=true;
   audio.src=track.src;
   audio.load();
@@ -1207,6 +1230,10 @@ function loadTrack(index, shouldPlay){
     });
   }
 }
+document.getElementById('musicTitle').textContent=playlist[0].title;
+document.getElementById('musicArtist').textContent=trackDetail(0);
+if(audio.getAttribute('src')!==playlist[0].src){audio.src=playlist[0].src;}
+buildList();
 
 audio.addEventListener('ended',function(){
   if(repeatOne){
@@ -1382,7 +1409,7 @@ if(openButton)openButton.addEventListener('click',startMusic,{once:true});
   reduced.addEventListener('change',function(){cancelAnimationFrame(frame);moving=false;root.style.scrollSnapType='';root.style.scrollBehavior='';});
 })();
 </script>
-<link rel="stylesheet" href="wedding-enhancements.css?v=20261205-concepts">
+<link rel="stylesheet" href="wedding-enhancements.css?v=20261205-music2">
 <script src="travel-memories.js?v=20261205-photos"></script>
 <script src="prewedding-photos.js?v=20261205-photos"></script>
 <script src="wedding-enhancements.js?v=20261205-concepts"></script>

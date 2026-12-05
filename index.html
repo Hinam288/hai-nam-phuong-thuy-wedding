@@ -798,9 +798,15 @@ button:disabled{opacity:.6;cursor:wait}
           <figcaption>Thả tim thật ngọt trong không gian tối giản</figcaption>
         </figure>
       </div>
-      <p class="album__slideshow"><a class="btn" href="slideshow.html">Xem slideshow ảnh cưới ↗</a></p>
-      <p class="album__note">Chạm vào từng bức ảnh để xem lớn. Chọn concept bên dưới để khám phá trọn bộ ảnh Pre-wedding của Hải Nam &amp; Phương Thúy.</p>
-      <div class="pw-gallery" id="pwGallery" aria-label="Bộ sưu tập ảnh Pre-wedding theo concept"></div>
+      <p class="album__slideshow"><a class="btn" href="slideshow.html">Xem slideshow &amp; trọn bộ 57 ảnh theo concept ↗</a></p>
+      <div class="album__concepts" aria-label="Xem nhanh slideshow theo từng concept">
+        <a href="slideshow.html?concept=ao-dai">Áo dài</a>
+        <a href="slideshow.html?concept=xe">Xe cổ &amp; Vườn hoa</a>
+        <a href="slideshow.html?concept=phong-trang">Phông trắng</a>
+        <a href="slideshow.html?concept=tuong">Tường đá</a>
+        <a href="slideshow.html?concept=rung">Rừng cổ tích</a>
+      </div>
+      <p class="album__note">Chạm vào từng bức ảnh để xem lớn, hoặc mở slideshow để khám phá trọn bộ ảnh Pre-wedding theo từng concept cùng nhạc nền.</p>
     </div>
   </section>
 
@@ -1376,9 +1382,9 @@ if(openButton)openButton.addEventListener('click',startMusic,{once:true});
   reduced.addEventListener('change',function(){cancelAnimationFrame(frame);moving=false;root.style.scrollSnapType='';root.style.scrollBehavior='';});
 })();
 </script>
-<link rel="stylesheet" href="wedding-enhancements.css?v=20261205-music">
+<link rel="stylesheet" href="wedding-enhancements.css?v=20261205-concepts">
 <script src="travel-memories.js?v=20261205-photos"></script>
 <script src="prewedding-photos.js?v=20261205-photos"></script>
-<script src="wedding-enhancements.js?v=20261205-music"></script>
+<script src="wedding-enhancements.js?v=20261205-concepts"></script>
 </body>
 </html>

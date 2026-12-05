@@ -6,9 +6,13 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#990a09">
   <title>Những ngày chung đôi — Hải Nam &amp; Phương Thúy</title>
-  <link rel="stylesheet" href="slideshow.css?v=20261205-photos">
-  <script src="slideshow-photos.js?v=20261205-photos" defer></script>
-  <script src="slideshow.js?v=20261205-date" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,400;1,500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="slideshow.css?v=20261205-concepts">
+  <script src="slideshow-photos.js?v=20261205-concepts" defer></script>
+  <script src="prewedding-photos.js?v=20261205-concepts" defer></script>
+  <script src="slideshow.js?v=20261205-concepts" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -17,9 +21,16 @@
     <button class="fullscreen" id="fullscreen" type="button">Toàn màn hình <span aria-hidden="true">⛶</span></button>
   </header>
   <main class="gallery">
-    <div class="heading"><p class="eyebrow">OUR WEDDING MEMORIES · 20.02.2027</p><h1>Những ngày <em>chung đôi</em></h1><p>Một khung hình, một điều muốn giữ mãi.</p></div>
+    <div class="heading">
+      <p class="eyebrow">OUR WEDDING MEMORIES · 20.02.2027</p>
+      <h1>Những ngày <em>chung đôi</em></h1>
+      <p>Một khung hình, một điều muốn giữ mãi.</p>
+    </div>
+
+    <div class="concept-tabs" id="conceptTabs" role="tablist" aria-label="Khám phá ảnh cưới theo từng concept"></div>
+
     <section class="slideshow" aria-label="Slideshow ảnh cưới" aria-roledescription="băng chuyền ảnh">
-      <div class="stage">
+      <div class="stage" id="stage">
         <span class="stage__note" aria-hidden="true">with love, always</span>
         <div class="viewport" id="viewport"><div class="track" id="track"></div></div>
         <button class="arrow arrow--prev" id="prev" type="button" aria-label="Ảnh trước">←</button>
@@ -35,7 +46,19 @@
       <div class="filmstrip" id="filmstrip" aria-label="Ảnh xem trước — chọn để chuyển ảnh"></div>
       <p class="sr-only" id="announcement" role="status" aria-live="polite"></p>
     </section>
-    <div class="photo-picker"><label class="choose" for="photos">＋ Chọn ảnh cưới của bạn</label><input class="sr-only" id="photos" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple><p id="photo-help">Album trình chiếu 20 ảnh cưới Pre-wedding. Bạn cũng có thể chọn thêm ảnh từ máy để xem thử ngay trong phiên này.</p></div>
+
+    <section class="concept-grid-section" id="conceptGridSection" aria-labelledby="conceptGridTitle">
+      <div class="concept-grid-head">
+        <div>
+          <p class="concept-grid-eyebrow">KHÁM PHÁ THEO TỪNG CONCEPT</p>
+          <h2 id="conceptGridTitle">Khoảnh khắc nổi bật</h2>
+        </div>
+        <span class="concept-grid-count" id="conceptGridCount">20 ảnh</span>
+      </div>
+      <div class="concept-grid" id="conceptGrid"></div>
+    </section>
+
+    <div class="photo-picker"><label class="choose" for="photos">＋ Chọn ảnh cưới của bạn</label><input class="sr-only" id="photos" type="file" accept="image/jpeg,image/png,image/webp,image/avif" multiple><p id="photo-help">Chọn concept phía trên để xem trọn bộ ảnh Pre-wedding, hoặc chọn thêm ảnh từ máy để trình chiếu ngay trong phiên này.</p></div>
     <p class="picker-status" id="picker-status" role="status"></p>
   </main>
   <footer class="gallery-footer"><span>HẢI NAM &amp; PHƯƠNG THÚY</span><span aria-hidden="true">♡</span><span>TOGETHER, FRAME BY FRAME</span></footer>

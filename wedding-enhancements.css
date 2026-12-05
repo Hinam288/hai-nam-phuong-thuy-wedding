@@ -563,7 +563,12 @@ body:has(.memory-dialog[open]){overflow:hidden}
 .photo-counter{position:absolute;left:22px;top:24px;padding:5px 12px;border-radius:999px;border:1px solid #c9ac6b66;background:#3b1616cc;color:#f7ebd0;font-size:12px;letter-spacing:.08em}
 .photo-counter[hidden]{display:none}
 
-.pw-gallery{margin-top:clamp(2.5rem,5vw,4rem);padding-top:clamp(2rem,4vw,3rem);border-top:1px solid var(--line)}
+.pw-gallery{display:none}
+.album__concepts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:.85rem auto 0}
+.album__concepts a{display:inline-flex;align-items:center;padding:6px 13px;border-radius:999px;border:1px solid rgba(168,135,63,.42);background:#fffcf6;color:var(--ink);text-decoration:none;font:500 12px var(--body);transition:background .2s,color .2s,border-color .2s,transform .18s}
+.album__concepts a:hover{background:var(--ink);color:#fff7e6;border-color:var(--ink);transform:translateY(-1px)}
+.album__concepts a:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.album__note{text-align:center}
 .pw-gallery__head{text-align:center;margin-bottom:1.4rem}
 .pw-gallery__eyebrow{margin:0 0 .45rem;font-size:10px;letter-spacing:.22em;color:var(--brass);font-weight:600}
 .pw-gallery__head h3{margin:0;font:500 clamp(1.5rem,2.6vw,2.2rem)/1.2 var(--display);color:var(--ink)}

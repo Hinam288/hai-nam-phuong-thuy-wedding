@@ -934,3 +934,25 @@ html{scroll-snap-type:y proximity}
   .wedding-cal__detail.is-switching,.cal-day--20.is-active .cal-heart,.gift-panel.is-active{animation:none}
   .cal-day--event,.cal-pill,#chuong-trinh .event,.gift-qr-card,.gift-tab{transition:none}
 }
+
+
+/* Mobile-safe fixed top-layer RSVP dialog: never override UA position:fixed, smooth inner scroll, crisp frame, zero blank form/textarea clipping. */
+html,body{overflow-x:clip}
+.invitation-alert{position:fixed!important;inset:0;margin:auto;width:min(540px,calc(100vw - 24px));max-width:calc(100vw - 24px);max-height:calc(100dvh - 28px);padding:0!important;overflow:hidden!important;border:1px solid #c9ac6baa;border-radius:26px;background:radial-gradient(ellipse at top,#fffdf8,#f6eedf 72%,#efe4cf);box-shadow:0 30px 95px #1f040475,inset 0 1px 0 #fff}
+.invitation-alert[open]{display:flex;flex-direction:column}
+.invitation-alert::before{z-index:3;inset:9px;border-radius:19px}
+.invitation-alert__close{position:absolute;right:14px;top:14px;z-index:5}
+.invitation-alert__scroll{position:relative;z-index:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:24px clamp(18px,4.5vw,34px) 20px;max-height:calc(100dvh - 30px)}
+.invitation-alert .motion-ready,.invitation-alert .motion-ready:not(.motion-visible),#xac-nhan .rsvp__box,#xac-nhan .motion-ready{opacity:1!important;transform:none!important}
+.invitation-alert .field textarea,#xac-nhan .field textarea{height:auto!important;min-height:66px!important;line-height:1.5;resize:none}
+@media(max-width:480px){
+  .invitation-alert{width:calc(100vw - 20px);max-width:calc(100vw - 20px);max-height:calc(100dvh - 24px);border-radius:22px}
+  .invitation-alert::before{inset:7px;border-radius:16px}
+  .invitation-alert__scroll{padding:20px 16px 18px;max-height:calc(100dvh - 26px)}
+  .invitation-alert__close{right:12px;top:12px;width:34px;height:34px;font-size:20px}
+  .invitation-alert__logo{width:46px;height:46px;margin-bottom:4px}
+  .invitation-alert__heading{margin-bottom:10px}
+  .invitation-alert__heading h2{font-size:21px}
+  #invitation-alert-description{font-size:11.5px;line-height:1.45}
+  .invitation-alert .field textarea,#xac-nhan .field textarea{min-height:62px!important;font-size:15px}
+}

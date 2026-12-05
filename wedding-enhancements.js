@@ -218,26 +218,53 @@
   invitationAlert.setAttribute('aria-describedby', 'invitation-alert-description');
   invitationAlert.innerHTML = `
     <button class="invitation-alert__close" type="button" aria-label="Đóng lời mời xác nhận">×</button>
-    <header class="invitation-alert__heading">
-      <img class="invitation-alert__logo" src="picture/LOGO.svg" width="68" height="68" alt="">
-      <p class="invitation-alert__names">HẢI NAM &amp; PHƯƠNG THÚY</p>
-      <p class="invitation-alert__date">20 . 02 . 2027 · HÀ NỘI</p>
-      <h2 id="invitation-alert-title">Hẹn bạn ngày chung vui</h2>
-      <div class="invitation-alert__rule" aria-hidden="true"><span>♡</span></div>
-      <p id="invitation-alert-description">Để lại lời hồi đáp để chúng mình chuẩn bị chỗ ngồi và đón tiếp bạn thật chu đáo nhé.</p>
-    </header>
-    <div class="rsvp invitation-alert__content"></div>
-    <button class="invitation-alert__later" type="button">Để mình xem thiệp trước</button>`;
+    <div class="invitation-alert__scroll">
+      <header class="invitation-alert__heading">
+        <img class="invitation-alert__logo" src="picture/LOGO.svg" width="68" height="68" alt="">
+        <p class="invitation-alert__names">HẢI NAM &amp; PHƯƠNG THÚY</p>
+        <p class="invitation-alert__date">20 . 02 . 2027 · HÀ NỘI</p>
+        <h2 id="invitation-alert-title">Hẹn bạn ngày chung vui</h2>
+        <div class="invitation-alert__rule" aria-hidden="true"><span>♡</span></div>
+        <p id="invitation-alert-description">Để lại lời hồi đáp để chúng mình chuẩn bị chỗ ngồi và đón tiếp bạn thật chu đáo nhé.</p>
+      </header>
+      <div class="rsvp invitation-alert__content"></div>
+      <button class="invitation-alert__later" type="button">Để mình xem thiệp trước</button>
+    </div>`;
   document.body.append(invitationAlert);
-  const closeAlert = () => invitationAlert.close();
+  const closeAlert = () => {
+    if (invitationAlert.open) invitationAlert.close();
+  };
+  let savedScrollY = 0;
+  let rsvpInteracted = false;
+  rsvpForm.addEventListener('input', () => { rsvpInteracted = true; }, {once: true});
+  rsvpForm.addEventListener('focusin', () => {
+    if (!invitationAlert.open) rsvpInteracted = true;
+  });
   invitationAlert.querySelector('.invitation-alert__close').addEventListener('click', closeAlert);
   invitationAlert.querySelector('.invitation-alert__later').addEventListener('click', closeAlert);
+  invitationAlert.addEventListener('click', event => {
+    if (event.target === invitationAlert) {
+      const r = invitationAlert.getBoundingClientRect();
+      if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) closeAlert();
+    }
+  });
   invitationAlert.addEventListener('close', () => {
     rsvpHome.after(rsvpContent);
     document.body.classList.remove('rsvp-alert-open');
+    // Restore previous scroll position cleanly if the browser nudged it while opening top-layer modal.
+    if (Math.abs(window.scrollY - savedScrollY) > 40) {
+      window.scrollTo({top: savedScrollY, behavior: 'instant'});
+    }
   });
   ['wheel', 'touchstart', 'touchmove', 'touchend'].forEach(type => invitationAlert.addEventListener(type, event => event.stopPropagation(), {passive: true}));
+  function isRsvpSectionVisible() {
+    const sec = document.getElementById('xac-nhan');
+    if (!sec) return false;
+    const r = sec.getBoundingClientRect();
+    return r.top < window.innerHeight * 0.85 && r.bottom > window.innerHeight * 0.15;
+  }
   function showInvitationAlert() {
+    if (invitationAlert.open || rsvpInteracted || isRsvpSectionVisible()) return;
     if (!document.getElementById('rsvpDone').hidden || rsvpForm.querySelector('button[type="submit"]').disabled) return;
     const musicPanel = document.getElementById('musicPanel');
     if (musicPanel && !musicPanel.hidden) {
@@ -249,9 +276,17 @@
       otherDialog.addEventListener('close', showInvitationAlert, {once: true});
       return;
     }
+    savedScrollY = window.scrollY;
     invitationAlert.querySelector('.invitation-alert__content').append(rsvpContent);
+    // Ensure every element inside the moved form is immediately visible (never stuck in scroll-reveal opacity:0).
+    rsvpContent.querySelectorAll('.motion-ready').forEach(el => {
+      el.classList.remove('motion-ready');
+      el.classList.add('motion-visible');
+    });
     document.body.classList.add('rsvp-alert-open');
     invitationAlert.showModal();
+    const scroller = invitationAlert.querySelector('.invitation-alert__scroll');
+    if (scroller) scroller.scrollTop = 0;
     invitationAlert.querySelector('.invitation-alert__close').focus({preventScroll: true});
   }
   document.getElementById('openBtn').addEventListener('click', () => {
@@ -618,8 +653,8 @@
     });
   }
 
-  // Observe individual blocks so long sections animate throughout their length.
-  const motionTargets = [...document.querySelectorAll('.hero__date-top,.hero__title,.hero__portrait,.hero__grid,.hero__when,.hero__where,.count,.hero__scroll,.intro .rule,.intro p,.intro__quote,.intro__seal,.intro__parents,.intro__journey,.sec-head,.wedding-cal,.chapter,.event,.venue > *,.map,.plate,.album__note,.pw-gallery__head,.notes .note,.rsvp__box,.rsvp .legend,.rsvp .field,.rsvp .seg,.rsvp__foot,.foot .wrap--narrow > *')];
+  // Observe individual blocks so long sections animate throughout their length (exclude #xac-nhan form internals so modal reparenting never hides them).
+  const motionTargets = [...document.querySelectorAll('.hero__date-top,.hero__title,.hero__portrait,.hero__grid,.hero__when,.hero__where,.count,.hero__scroll,.intro .rule,.intro p,.intro__quote,.intro__seal,.intro__parents,.intro__journey,.sec-head,.wedding-cal,.chapter,.event,.venue > *,.map,.plate,.album__note,.pw-gallery__head,.notes .note,.foot .wrap--narrow > *')];
   motionTargets.forEach((el, index) => {
     const type = el.matches('.map,.hero__portrait,.plate,.rsvp__box') ? 'zoom'
       : el.matches('.chapter,.event,.note') ? (index % 2 ? 'left' : 'right') : 'rise';

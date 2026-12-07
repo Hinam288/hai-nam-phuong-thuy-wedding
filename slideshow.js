@@ -4,7 +4,7 @@
   const audio = $('slideshowAudio'), musicButton = $('slideshowMusic');
   const songs = Array.isArray(window.WEDDING_PLAYLIST) && window.WEDDING_PLAYLIST.length
     ? window.WEDDING_PLAYLIST.map(t => ({ src: t.src, name: t.artist && t.artist !== 'Mở đầu' ? `${t.title} — ${t.artist}` : t.title }))
-    : [{ src: 'music-open.mp3', name: 'Music Open' }, { src: 'music/moi-duyen-vang.mp3', name: 'Mối Duyên Vàng — Tuấn Cry' }];
+    : [{ src: 'music/moi-duyen-vang.mp3', name: 'Mối Duyên Vàng — Tuấn Cry' }];
   let songIndex = 0;
   audio.src = songs[0].src;
   audio.volume = .55;

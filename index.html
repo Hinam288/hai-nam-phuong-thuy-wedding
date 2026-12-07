@@ -1262,7 +1262,7 @@ document.getElementById('editRsvp').addEventListener('click',function(){done.hid
 <p id="musicStatus" role="status" hidden></p>
 </div>
 <audio id="weddingAudio" preload="auto" src="music/moi-duyen-vang.mp3"></audio>
-<audio id="openCardSfx" preload="auto" src="music-open.mp3"></audio>
+<audio id="openCardSfx" preload="auto" src="music/open-card-sfx.mp3"></audio>
 </div>
 <style>
 .music-player{position:fixed;left:max(20px,env(safe-area-inset-left));bottom:max(20px,env(safe-area-inset-bottom));z-index:70;font-family:var(--body);color:#fff}
@@ -1283,7 +1283,7 @@ document.getElementById('editRsvp').addEventListener('click',function(){done.hid
 @keyframes music-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.music-panel{animation:none}.music-launch{transition:none}}
 </style>
-<script src="wedding-playlist.js?v=20261207-opensfx"></script>
+<script src="wedding-playlist.js?v=20261207-opensfx1"></script>
 <script>
 (function(){
 const widget=document.getElementById('musicWidget'),panel=document.getElementById('musicPanel'),launch=document.getElementById('musicLaunch'),toggle=document.getElementById('musicToggle'),audio=document.getElementById('weddingAudio'),seek=document.getElementById('musicSeek'),status=document.getElementById('musicStatus'),listEl=document.getElementById('musicList');
@@ -1512,7 +1512,7 @@ function playOpenReveal(){
   const nativeVol=checkNativeVol();
   if(openSfx && window.OPEN_CARD_SFX){
     openSfx.currentTime=0;
-    if(nativeVol)openSfx.volume=0.65;
+    if(nativeVol)openSfx.volume=0.72;
     openSfx.play().then(function(){
       if(!nativeVol)return;
       const sfxStart=performance.now();

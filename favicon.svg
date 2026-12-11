@@ -1,18 +1,41 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="46 46 988 988">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
   <defs>
     <style>
-      .st0 { fill: #fbf2de; }
-      .st1 { fill: #9e090a; }
+      .st0 { fill: #fff8ea; }
+      .st1 { fill: url(#sealRuby); }
     </style>
+    <clipPath id="iosSquircle">
+      <rect x="14" y="14" width="996" height="996" rx="224"/>
+    </clipPath>
+    <radialGradient id="lacquerBg" cx="50%" cy="24%" r="86%">
+      <stop offset="0%" stop-color="#c6181a"/>
+      <stop offset="48%" stop-color="#9b0a0b"/>
+      <stop offset="100%" stop-color="#5d0405"/>
+    </radialGradient>
+    <radialGradient id="sealRuby" cx="42%" cy="30%" r="74%">
+      <stop offset="0%" stop-color="#b41012"/>
+      <stop offset="68%" stop-color="#8f0809"/>
+      <stop offset="100%" stop-color="#6b0506"/>
+    </radialGradient>
     <linearGradient id="goldRim" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#f5dc97"/>
-      <stop offset="50%" stop-color="#c9a04e"/>
-      <stop offset="100%" stop-color="#efd48c"/>
+      <stop offset="0%" stop-color="#fff0be"/>
+      <stop offset="35%" stop-color="#e4be6c"/>
+      <stop offset="68%" stop-color="#fff1c4"/>
+      <stop offset="100%" stop-color="#b98a34"/>
+    </linearGradient>
+    <linearGradient id="topSheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.16"/>
+      <stop offset="42%" stop-color="#ffffff" stop-opacity="0.02"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.14"/>
     </linearGradient>
   </defs>
-  <g>
+  <g clip-path="url(#iosSquircle)">
+    <rect x="14" y="14" width="996" height="996" fill="url(#lacquerBg)"/>
+    <rect x="14" y="14" width="996" height="996" fill="url(#topSheen)"/>
+    <g transform="translate(512 512) scale(0.87) translate(-540 -540)">
+      
     <g>
-      <path class="st1" stroke="url(#goldRim)" stroke-width="26" paint-order="stroke fill" d="M852.13,891.09c-101.82,92.29-238.83,137.23-375.6,117.58-62.06-8.92-121.52-29.62-175.47-61.49-37.12-21.93-70.66-49.04-100.35-80.3-75.52-79.54-124.67-182.97-131.48-293.1-5.03-81.39,11.21-161.82,46.82-234.91,37.52-77.03,93.97-143.18,164.55-191.71,77.24-53.11,168.52-80.94,262.32-80.35,26.28.16,51.54,2.05,77.51,6.29,60.73,9.92,118.65,32.06,170.13,65.84,55.6,36.48,102.83,83.75,139.48,139.21,23.52,35.59,42.92,73.58,56.66,114.09,18.8,55.4,27.61,113.91,24.26,172.48-4.68,81.83-31.38,160.36-75.5,229.07-23.24,36.2-51.5,68.43-83.35,97.3Z"/>
+      <path class="st1" stroke="url(#goldRim)" stroke-width="32" paint-order="stroke fill" d="M852.13,891.09c-101.82,92.29-238.83,137.23-375.6,117.58-62.06-8.92-121.52-29.62-175.47-61.49-37.12-21.93-70.66-49.04-100.35-80.3-75.52-79.54-124.67-182.97-131.48-293.1-5.03-81.39,11.21-161.82,46.82-234.91,37.52-77.03,93.97-143.18,164.55-191.71,77.24-53.11,168.52-80.94,262.32-80.35,26.28.16,51.54,2.05,77.51,6.29,60.73,9.92,118.65,32.06,170.13,65.84,55.6,36.48,102.83,83.75,139.48,139.21,23.52,35.59,42.92,73.58,56.66,114.09,18.8,55.4,27.61,113.91,24.26,172.48-4.68,81.83-31.38,160.36-75.5,229.07-23.24,36.2-51.5,68.43-83.35,97.3Z"/>
       <g>
         <g>
           <circle class="st0" cx="510.45" cy="104.83" r="7.13"/>
@@ -127,5 +150,9 @@
         </g>
       </g>
     </g>
+  
+    </g>
   </g>
+  <!-- Crisp outer champagne-gold bevel rim so the squircle separates cleanly on both Light & Dark browser tabs -->
+  <rect x="14" y="14" width="996" height="996" rx="224" fill="none" stroke="url(#goldRim)" stroke-width="24"/>
 </svg>

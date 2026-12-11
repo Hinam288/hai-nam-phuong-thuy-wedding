@@ -1285,12 +1285,7 @@ form.addEventListener('submit',async function(e){
     'Trạng thái':labels[attend],
     'Họ và tên':name,
     'Số điện thoại':field('phone').value.trim(),
-    // Compatibility with the deployed Worker; these are no longer guest inputs.
-    'Email':'Không thu thập',
-    'Điểm đón xe':'Không áp dụng',
-    'Ăn kiêng':'Không thu thập',
     'Số người tham dự':attend==='no'?'0':peopleVal,
-    'Trẻ nhỏ đi cùng':'Không thu thập',
     'Lời nhắn':field('note').value.trim()||'Không có',
     'Thời gian gửi':new Date().toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh'})
   };

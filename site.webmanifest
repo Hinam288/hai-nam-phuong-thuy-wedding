@@ -1,0 +1,29 @@
+{
+  "name": "Lễ thành hôn — Hải Nam & Phương Thúy",
+  "short_name": "Nam & Thúy",
+  "description": "Thiệp mời cưới Vũ Hải Nam & Lê Phương Thúy · 20.02.2027",
+  "start_url": "./",
+  "display": "standalone",
+  "theme_color": "#990a09",
+  "background_color": "#990a09",
+  "icons": [
+    {
+      "src": "picture/favicon/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "picture/favicon/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "picture/favicon/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

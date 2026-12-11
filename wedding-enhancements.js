@@ -404,13 +404,13 @@
   ['pointerleave', 'pointercancel'].forEach(type => footer.addEventListener(type, () => footer.classList.remove('is-spotlit')));
   footer.addEventListener('pointerup', event => { if (event.pointerType !== 'mouse') footer.classList.remove('is-spotlit'); });
 
-  // Hero couple photograph (real Pre-wedding wide portrait)
+  // Hero couple photograph (Áo dài concept wide portrait)
   const heroTitle = document.querySelector('.hero__title');
   const portraits = document.createElement('div');
   portraits.className = 'hero__portraits hero__portraits--couple';
   const portrait = document.createElement('figure');
   portrait.className = 'hero__portrait hero__portrait--couple';
-  portrait.innerHTML = '<button type="button" aria-label="Xem lớn ảnh cưới Hải Nam và Phương Thúy"><img src="picture/prewedding/xe-01.webp" alt="Ảnh cưới Hải Nam và Phương Thúy bên xe cổ và tà voan bay" width="1600" height="1067" fetchpriority="high"></button>';
+  portrait.innerHTML = '<button type="button" aria-label="Xem lớn ảnh cưới áo dài Hải Nam và Phương Thúy"><img src="picture/prewedding/aodai-06.webp" alt="Ảnh cưới áo dài sen hồng Hải Nam và Phương Thúy" width="1434" height="954" fetchpriority="high"></button>';
   portraits.append(portrait);
   heroTitle.after(portraits);
   portraits.before(document.querySelector('.hero__logo'));
@@ -569,8 +569,8 @@
   portrait.querySelector('button').addEventListener('click', () => {
     const allHero = Array.isArray(window.PREWEDDING_PHOTOS) && window.PREWEDDING_PHOTOS.length
       ? window.PREWEDDING_PHOTOS.map(p => ({ src: p.src, alt: p.caption, caption: `${p.conceptLabel} · ${p.caption}` }))
-      : [{ src: 'picture/prewedding/xe-01.webp', alt: 'Ảnh cưới Hải Nam & Phương Thúy', caption: 'Hải Nam & Phương Thúy' }];
-    const heroIdx = Math.max(0, allHero.findIndex(p => p.src === 'picture/prewedding/xe-01.webp'));
+      : [{ src: 'picture/prewedding/aodai-06.webp', alt: 'Ảnh cưới áo dài Hải Nam & Phương Thúy', caption: 'Hải Nam & Phương Thúy' }];
+    const heroIdx = Math.max(0, allHero.findIndex(p => p.src === 'picture/prewedding/aodai-06.webp'));
     showPhotoList(allHero, heroIdx);
   });
 
@@ -582,15 +582,15 @@
   const calRoot = document.getElementById('weddingCalendar');
   if (calRoot) {
     const calEvents = {
-      '19': {
-        tag: 'Sáng · Thứ Sáu',
-        headline: 'Lễ Gia tiên & Rước dâu',
-        dates: '19/02/2027 · <em>14 tháng Giêng năm Đinh Mùi</em>',
+      '17': {
+        tag: 'Gia tiên · Thứ Tư',
+        headline: 'Lễ Gia tiên & Ăn hỏi',
+        dates: '17/02/2027 · <em>12 tháng Giêng năm Đinh Mùi</em>',
         loc: '07:00 · Nhà gái — Nam Đầm Vạc, Vĩnh Yên, Vĩnh Phúc'
       },
       '20': {
-        tag: 'Chính tiệc · Thứ Bảy',
-        headline: 'Lễ Thành hôn & Báo hỷ',
+        tag: 'Tiệc nhà hàng · Thứ Bảy',
+        headline: 'Lễ Thành hôn & Tiệc nhà hàng',
         dates: '20/02/2027 · <em>15 tháng Giêng năm Đinh Mùi</em>',
         loc: '09:30 · Trống Đồng Palace Linh Đàm, Hà Nội'
       }
